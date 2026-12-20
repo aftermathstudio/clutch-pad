@@ -31,7 +31,7 @@ The names and numbers in these pictures are invented. They come from the demo th
 
 You need Windows 10 or 11 (64-bit), CS2 from Steam, and a tablet on the same network as the PC.
 
-1. Download **ClutchPad.exe** from the [latest release](../../releases/latest) and put it in a folder where it can stay, for example `Documents\Clutch Pad`.
+1. Download **ClutchPad.exe** from the **Releases** page of this project and put it in a folder where it can stay, for example `Documents\Clutch Pad`.
 2. Open it. There is no installer.
 
 Windows may say "Windows protected your PC", because the file is not signed with a paid certificate. Choose **More info**, then **Run anyway**. To be sure that your download is the original, compare it with the SHA-256 in the release:
