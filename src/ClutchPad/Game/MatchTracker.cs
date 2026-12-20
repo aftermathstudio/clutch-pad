@@ -29,6 +29,7 @@ public sealed class MatchTracker
     private readonly List<SavedMatch> _matches;
     private readonly Func<DateTime> _now;
     private readonly IGameArt _art;
+    private IReadOnlyList<string> _premierMaps = [];
     private LiveMatch? _live;
     private DateTime _lastFeed;
     private string? _lastMap;
@@ -50,6 +51,17 @@ public sealed class MatchTracker
 
     /// <summary>CS2 is open and has been heard recently.</summary>
     public bool Receiving => GameRunning && _now() - _lastFeed < FeedTimeout;
+
+    /// <summary>The maps of the current Premier season.</summary>
+    public void SetPremierMaps(IReadOnlyList<string> maps)
+    {
+        lock (_gate)
+        {
+            _premierMaps = maps;
+        }
+
+        Changed?.Invoke();
+    }
 
     public void SetGameRunning(bool running)
     {
@@ -119,7 +131,8 @@ public sealed class MatchTracker
                 art = map == null ? null : ArtOf(map),
                 here = here.Count == 0 ? null : new { wins = Statistics.Wins(here), losses = Statistics.Losses(here) },
                 live = live == null ? null : LiveView(live),
-                overall = live == null ? Statistics.Overall(_matches, HasPicture) : null,
+                overall = live == null ? Statistics.Overall(_matches) : null,
+                maps = live == null ? Statistics.Maps(_matches, _premierMaps, HasPicture) : null,
                 evening = Statistics.Evening(_matches, _now(), HasPicture),
             };
         }

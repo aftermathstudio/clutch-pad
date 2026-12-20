@@ -15,15 +15,18 @@ Free, open source, and nothing leaves your home network.</p>
 - **Runs your Discord call.** See who is talking, set the volume of each friend, mute, deafen, leave and join again.
 - **Mixes your sound.** Separate sliders for CS2, Discord and the whole PC, and a switch for your microphone.
 - **Celebrates.** Full-screen moments for a win, a loss and an MVP round.
+- **Knows this season's Premier maps.** Your record on each of them, also the ones you have not played yet. When Valve changes the map pool, Clutch Pad follows by itself after the next CS2 update.
 - **Keeps your stats.** Win rate, kills per death, headshots, your last 10 results and every map you play.
 
-Works on an iPad, an Android tablet or a phone. There is nothing to install on the tablet, it only needs a browser.
+Works on any iPad or Android tablet, from 7 inches up to 14.6, upright or on its side, and on a phone. There is nothing to install on the tablet, it only needs a browser.
 
 | Bomb planted | Between matches |
 | --- | --- |
 | ![The score bar turns red](docs/bomb.jpg) | ![Overall stats and maps](docs/stats.jpg) |
 | **Victory** | **MVP** |
 | ![Victory screen with confetti](docs/victory.jpg) | ![MVP banner](docs/mvp.jpg) |
+| **Android tablet, upright** | **Phone** |
+| ![The page on an upright 11-inch Android tablet](docs/portrait.jpg) | ![The page on a phone](docs/phone.jpg) |
 
 The names and numbers in these pictures are invented. They come from the demo that is built into the app.
 
@@ -47,24 +50,35 @@ You can also [build it yourself](#build-it-yourself).
 <img src="docs/window.png" width="420" align="right" alt="The Clutch Pad window with a QR code">
 
 1. In the Clutch Pad window choose **Allow on my network**. Windows asks for permission once.
-2. Scan the QR code with the camera of the tablet. Or open the address under it in the browser of the tablet and type the 6 digits.
+2. Choose **iPad** or **Android** at the top of the window. It shows the steps for your tablet, the same as here.
 
-**iPad and iPhone:** the page first shows how to add Clutch Pad to your Home Screen: **Share**, then **Add to Home Screen**. Open it from there and it runs full screen. If it asks for a code, type the one in the window.
+**iPad**
 
-**Android:** it connects at once. Tap the small square beside the clock for full screen.
+1. Open the Camera, point it at the QR code in the window and tap the link. Safari opens.
+2. Tap **Share** (the square with an arrow), then **Add to Home Screen**, then **Add**.
+3. Open **Clutch Pad** from the Home Screen. It connects by itself and fills the screen.
+4. So that the screen stays on while you play: Settings, Display & Brightness, Auto-Lock, **Never**.
 
-The code works once and for 10 minutes. **New code** gives you another one. After that the tablet stays connected, also after a restart.
+**Android tablet** (Samsung Galaxy Tab, Lenovo, Xiaomi, Amazon Fire and others)
 
-**Keep the screen on:**
+1. Open the Camera or Google Lens, point it at the QR code and tap the link. It connects at once.
+2. Tap **Full screen**. The square beside the clock does the same later.
+3. For an icon: open the menu of the browser (the three dots in Chrome) and choose **Add to Home screen**.
+4. So that the screen stays on while you play: Settings, Display, **Screen timeout**, the longest time. On a Fire tablet: Settings, Display, Screen Timeout.
 
-- iPad: Settings, Display & Brightness, Auto-Lock, **Never**.
-- Android: Settings, Display, Screen timeout, the longest time.
+**No camera?** Type the address under the QR code into the browser of the tablet, then the 6 digits.
+
+The code works once and for 10 minutes. **New code** gives you another one. After that the tablet stays connected, also after a restart. **Add another** connects a second tablet.
+
+<img src="docs/android.jpg" width="420" alt="On Android the page offers full screen right after it connects">
 
 <br clear="right">
 
 ## Counter-Strike 2
 
 There is nothing to set up. Clutch Pad finds your game and adds a small file that tells CS2 to send it the state of your match. **If CS2 was open when you started Clutch Pad for the first time, close it and start it again once.**
+
+**Premier maps.** CS2 keeps the list of each Premier season in its own game files. Clutch Pad reads the newest one from your game every time CS2 starts, so a new season shows on the tablet as soon as Steam has updated the game, with no update of Clutch Pad. The window shows the list it found under **Counter-Strike 2**. If the game ever stores it differently and nothing is found, the tablet shows the maps you played instead. You can also set the list yourself in `%APPDATA%\ClutchPad\settings.json`, for example `"PremierMaps": ["de_mirage", "de_nuke"]`.
 
 Want to see the tablet at work without playing? Tick **Show a demo match on the tablet**.
 
@@ -90,6 +104,7 @@ Treat the Client Secret like a password. Clutch Pad stores it encrypted for your
 | The address starts with the wrong numbers | Your PC has several networks. Quit Clutch Pad, open `%APPDATA%\ClutchPad\settings.json` and set `"Address"` to the right one, for example `"192.168.1.20"`. |
 | "This code has ended" | Choose **New code** in the window. |
 | "CS2 is open. No match data yet" | Close CS2 and start it again once. It only reads its settings when it starts. |
+| The Premier maps are not this season's | Start CS2 once after Steam has updated it, then reopen the Clutch Pad window. |
 | No CS2 or Discord slider | They appear when the program has played a sound. |
 | Discord's website says 401 when you create the app | Your sign-in has expired. Reload the page, sign in again and repeat the step. |
 | `Missing "redirect_uri"` or `Invalid redirect_uri` | The redirect of step 2 is missing or different. It is `http://127.0.0.1`, with no slash at the end, and needs **Save Changes**. |
@@ -106,7 +121,7 @@ That also sets its limits. CS2 does not tell a player's own tools these things, 
 
 - where players are, or how many are alive
 - the scoreboard of other players
-- your rank, your damage, or the map vote
+- your rank, your damage, or which maps the lobby picks
 - the round clock: Clutch Pad counts it itself, so it can be a second off
 
 Leagues and platforms other than Valve's own matchmaking have their own rules. Check them before you use any extra tool there.
@@ -147,6 +162,6 @@ Set `CLUTCHPAD_DATA` and `CLUTCHPAD_PORT` to run a second copy with its own sett
 
 ## License
 
-[MIT](LICENSE). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT).
+[MIT](LICENSE). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The letters are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) and Sofia Sans Extra Condensed by Lettersoup, under the [SIL Open Font License](src/ClutchPad/Assets/Fonts/OFL.txt).
 
 Clutch Pad is a fan project. It is not made, supported or approved by Valve or Discord. Counter-Strike and its artwork belong to Valve Corporation, Discord belongs to Discord Inc.

@@ -7,10 +7,11 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Clutch Pad" />
-    <meta name="theme-color" content="#0c1119" />
+    <meta name="theme-color" content="#101214" />
     <title>Clutch Pad</title>
     <link rel="icon" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preload" href="/display.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/app.css" />
     <script src="/app.js" defer></script>
   </head>
@@ -42,27 +43,26 @@
       <symbol id="full" viewBox="0 0 24 24">
         <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
       </symbol>
-      <symbol id="star" viewBox="0 0 24 24">
-        <path d="M12 2.5l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6L2.4 9.5l6.7-.9z" />
-      </symbol>
     </svg>
 
-    <div id="backdrop"></div>
-
     <div id="app">
-      <header>
-        <time id="clock"></time>
-        <span id="date"></span>
-        <button id="fullscreen" class="quiet" aria-label="Full screen" hidden>
-          <svg><use href="#full" /></svg>
-        </button>
-      </header>
-      <section id="voice" class="card" aria-label="Voice call"></section>
-      <section id="sound" class="card" aria-label="Sound"></section>
-      <main>
-        <div id="hero"></div>
-        <div id="details"></div>
-      </main>
+      <section id="band" aria-label="Match">
+        <div id="photo"></div>
+        <div id="top">
+          <div id="where"></div>
+          <div id="time">
+            <time id="clock"></time>
+            <button id="fullscreen" aria-label="Full screen" hidden>
+              <svg aria-hidden="true"><use href="#full" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="sum"></div>
+        <div id="rounds"></div>
+      </section>
+      <section id="voice" aria-label="Voice call"></section>
+      <main id="main"></main>
+      <section id="sound" aria-label="Sound"></section>
     </div>
 
     <div id="overview" role="dialog" aria-label="Map from above"></div>
@@ -71,22 +71,48 @@
     <p id="lost">Looking for your PC…</p>
 
     <div id="pair">
-      <img src="/icon.png" alt="" />
-      <div id="install" hidden>
-        <h1>Add Clutch Pad to your Home Screen</h1>
-        <p>It then opens full screen, like an app.</p>
-        <ol>
-          <li>Tap the <b>Share</b> button of Safari (the square with an arrow).</li>
-          <li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li>
-          <li>Open <b>Clutch Pad</b> from the Home Screen. It connects by itself.</li>
-        </ol>
-        <button id="stay">Use it in Safari instead</button>
+      <div class="side">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M2 4h14v52H2zM24 36h5v20h-5zM32 36h5v20h-5zM40 36h5v20h-5zM48 36h5v20h-5zM56 36h4v20h-4z" />
+        </svg>
+        <div class="big">Clutch<br />Pad</div>
       </div>
-      <div id="enter">
-        <h1>Connect this tablet</h1>
-        <p>Type the 6 digits from the Clutch Pad window on your PC.</p>
-        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code of 6 digits" />
-        <p id="problem" role="alert"></p>
+      <div class="steps">
+        <div id="install" hidden>
+          <h1>Put Clutch Pad on your Home Screen</h1>
+          <ol>
+            <li>
+              <span>Tap <b>Share</b> in Safari, the square with an arrow.</span>
+            </li>
+            <li>
+              <span>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</span>
+            </li>
+            <li>
+              <span>Open <b>Clutch Pad</b> from there. It runs full screen and connects by itself.</span>
+            </li>
+          </ol>
+          <button id="stay" class="action">Use it in Safari instead</button>
+        </div>
+        <div id="android" hidden>
+          <h1>Connected. Make it fill the screen?</h1>
+          <p>
+            The square beside the clock does the same at any time. To get an icon, open the menu of your browser and
+            choose <b>Add to Home screen</b>.
+          </p>
+          <button id="fill" class="action main">Full screen</button>
+          <button id="later" class="action">Not now</button>
+        </div>
+        <div id="enter">
+          <h1>Type the 6 digits from the Clutch Pad window on your PC</h1>
+          <input
+            id="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            aria-label="Code of 6 digits"
+          />
+          <p id="problem" role="alert"></p>
+        </div>
       </div>
     </div>
   </body>

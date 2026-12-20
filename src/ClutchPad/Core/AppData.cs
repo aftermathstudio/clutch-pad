@@ -12,6 +12,9 @@ public sealed class Settings
     /// <summary>Optional: the address to show for the tablet, when the app picks the wrong network adapter.</summary>
     public string? Address { get; set; }
 
+    /// <summary>Optional: the Premier maps, for example ["de_mirage", "de_nuke"], when the app cannot find them.</summary>
+    public List<string>? PremierMaps { get; set; }
+
     /// <summary>The note about the tray icon has been shown once.</summary>
     public bool TrayHintShown { get; set; }
 }

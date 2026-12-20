@@ -1,22 +1,20 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using System.Windows.Threading;
 using ClutchPad.Core;
 using ClutchPad.Discord;
+using ClutchPad.Game;
 using ClutchPad.Server;
 using QRCoder;
 
 namespace ClutchPad;
 
-/// <summary>The only window: one card for each thing to set up, each with its state.</summary>
+/// <summary>The only window: the tablet on the coloured side, and everything else to set up beside it.</summary>
 public partial class SetupWindow : Window
 {
-    private const int UseDarkTitleBar = 20;
     private readonly App _app = App.Current;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _pairing;
@@ -26,6 +24,9 @@ public partial class SetupWindow : Window
     public SetupWindow()
     {
         InitializeComponent();
+        IpadChoice.IsChecked = true;
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
+        StateChanged += (_, _) => Root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
         AutostartBox.IsChecked = Autostart.Enabled;
         DemoBox.IsChecked = _app.DemoRunning;
         RedirectText.Text = DiscordVoice.RedirectAddress;
@@ -51,16 +52,6 @@ public partial class SetupWindow : Window
         };
     }
 
-    protected override void OnSourceInitialized(EventArgs e)
-    {
-        base.OnSourceInitialized(e);
-        int dark = 1;
-        _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, UseDarkTitleBar, ref dark, sizeof(int));
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
-
     private static Visibility If(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnClientsChanged() => Dispatcher.BeginInvoke(() =>
@@ -80,7 +71,17 @@ public partial class SetupWindow : Window
         RefreshDiscord();
     }
 
-    private void Mark(Ellipse dot, string color) => dot.Fill = (Brush)FindResource(color);
+    private Brush Color(string name) => (Brush)FindResource(name);
+
+    private void Mark(TextBlock state, string words, string color)
+    {
+        state.Text = words;
+        state.Foreground = Color(color);
+    }
+
+    private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnClose(object sender, RoutedEventArgs e) => Close();
 
     // ---------- Tablet ----------
 
@@ -88,20 +89,26 @@ public partial class SetupWindow : Window
     {
         int connected = _app.Server.ConnectedTablets;
         bool open = _app.Server.OpenToNetwork;
-        bool paired = _app.Pairing.DeviceCount > 0;
-        Mark(TabletDot, _app.ServerProblem != null ? "Bad" : connected > 0 ? "Good" : "Wait");
+        bool showCode = open && _pairing;
+        Side.Background = Color(
+            _app.ServerProblem != null ? "Bad" : showCode || !open ? "Wait" : connected > 0 ? "Good" : "Calm");
+        CountText.Text = connected > 0 ? connected.ToString() : "Paired";
+        CountText.FontSize = connected > 0 ? 230 : 96;
+        CountText.LineHeight = connected > 0 ? 176 : 80;
+        CountText.Visibility = If(open && !_pairing && _app.ServerProblem == null);
+        QrImage.Visibility = If(showCode);
         TabletText.Text = true switch
         {
             _ when _app.ServerProblem != null => _app.ServerProblem,
             _ when !open => "Your tablet reaches this PC over your own Wi-Fi. Windows asks once for permission. "
                 + "Only devices in your network get in.",
-            _ when connected == 1 => "One tablet is connected.",
-            _ when connected > 1 => $"{connected} tablets are connected.",
-            _ when paired => "Your tablet is paired. Open Clutch Pad on it.",
-            _ => "The tablet has to be on the same network as this PC.",
+            _ when showCode => "Scan this with the camera of your tablet. It has to be on the same network as this PC.",
+            _ when connected == 1 => "tablet is connected.",
+            _ when connected > 1 => "tablets are connected.",
+            _ => "Open Clutch Pad on your tablet.",
         };
         AllowButton.Visibility = If(!open && _app.ServerProblem == null);
-        PairPanel.Visibility = If(open && _pairing);
+        PairPanel.Visibility = If(showCode);
         PairedPanel.Visibility = If(open && !_pairing);
     }
 
@@ -112,7 +119,7 @@ public partial class SetupWindow : Window
         AddressText.Text = address;
         CodeText.Text = $"{code[..3]} {code[3..]}";
         using var data = QRCodeGenerator.GenerateQrCode($"{address}/?c={code}", QRCodeGenerator.ECCLevel.M);
-        byte[] png = new PngByteQRCode(data).GetGraphic(8, drawQuietZones: false);
+        byte[] png = new PngByteQRCode(data).GetGraphic(8, [0x10, 0x12, 0x14, 255], [0, 0, 0, 0], drawQuietZones: false);
         QrImage.Source = BitmapFrame.Create(
             new MemoryStream(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         _pairing = true;
@@ -129,6 +136,12 @@ public partial class SetupWindow : Window
 
         AllowButton.IsEnabled = true;
         Refresh();
+    }
+
+    private void OnTabletKind(object sender, RoutedEventArgs e)
+    {
+        IpadSteps.Visibility = If(IpadChoice.IsChecked == true);
+        AndroidSteps.Visibility = If(AndroidChoice.IsChecked == true);
     }
 
     private void OnNewCode(object sender, RoutedEventArgs e) => ShowCode();
@@ -153,14 +166,17 @@ public partial class SetupWindow : Window
     {
         bool working = _app.PicturesProgress != null;
         string pictures = working ? $" Copying the map pictures from your game: {_app.PicturesProgress:0%}." : "";
-        Mark(GameDot, _app.FeedReady && !_app.GameNeedsRestart ? "Good" : "Wait");
+        bool ready = _app.FeedReady && !_app.GameNeedsRestart;
+        Mark(GameState, _app.Match.Receiving ? "Connected" : ready ? "Ready" : "Needs you", ready ? "Good" : "Wait");
+        SeasonText.Text = "Premier maps this season: " + string.Join(", ", _app.Season.Select(Names.Map)) + ".";
+        SeasonText.Visibility = If(_app.Season.Count > 0);
         GameText.Text = true switch
         {
             _ when _app.GameFolder == null => "CS2 was not found on this PC. Install it with Steam, then start Clutch Pad again.",
             _ when !_app.FeedReady => "The match feed could not be set up. The log says why.",
             _ when _app.GameNeedsRestart => "Almost ready. Close CS2 and start it again, once." + pictures,
-            _ when _app.Match.Receiving => "Connected. Your matches show on the tablet by themselves." + pictures,
-            _ => "Ready. Start CS2 as always, there is nothing to set up in the game." + pictures,
+            _ when _app.Match.Receiving => "Your matches show on the tablet by themselves." + pictures,
+            _ => "Start CS2 as always, there is nothing to set up in the game." + pictures,
         };
     }
 
@@ -169,11 +185,12 @@ public partial class SetupWindow : Window
     private void RefreshDiscord()
     {
         bool setUp = _app.Voice.IsSetUp;
-        Mark(DiscordDot, !setUp ? "Edge" : _app.Voice.IsReady ? "Good" : "Wait");
+        bool talking = setUp && _app.Voice.IsReady;
+        Mark(DiscordState, !setUp ? "Optional" : talking ? "Connected" : "Waiting", !setUp ? "Soft" : talking ? "Good" : "Wait");
         DiscordText.Text = _busy
             ? "Connecting. Choose Authorize in the window of Discord."
             : setUp
-                ? _app.Voice.IsReady ? "Connected." : "Waiting for the Discord program on this PC."
+                ? talking ? "Your voice call shows on the tablet." : "Waiting for the Discord program on this PC."
                 : "See who is talking, set the volume of each friend, mute and deafen, all from the tablet.";
         DiscordStart.Visibility = If(!setUp && !_discordOpen);
         DiscordForget.Visibility = If(setUp && !_busy);

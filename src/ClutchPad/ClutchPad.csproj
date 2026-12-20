@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>Clutch Pad</Product>
     <AssemblyTitle>Clutch Pad</AssemblyTitle>
     <Description>A live CS2 and Discord panel for your spare tablet</Description>
@@ -41,6 +41,7 @@
   <ItemGroup>
     <EmbeddedResource Include="web\**" LogicalName="web/%(Filename)%(Extension)" />
     <Resource Include="Assets\ClutchPad.ico" />
+    <Resource Include="Assets\Fonts\*.ttf" />
     <InternalsVisibleTo Include="ClutchPad.Tests" />
   </ItemGroup>
 </Project>

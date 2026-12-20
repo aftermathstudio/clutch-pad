@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net;
+using System.Text.Json;
 using ClutchPad.Core;
 using ClutchPad.Game;
 using ClutchPad.Server;
@@ -91,6 +92,34 @@ public class StatisticsTests
     }
 
     private static SavedMatch Match(int us, int them) => new() { Us = us, Them = them };
+}
+
+public class PremierMapsTests
+{
+    private const string Old = "de_anubis,de_inferno,de_mirage,de_vertigo,de_dust2,de_nuke,de_ancient";
+    private const string New = "de_cache,de_inferno,de_mirage,de_anubis,de_dust2,de_nuke,de_ancient";
+
+    [Fact]
+    public void Takes_the_newest_season()
+    {
+        var maps = PremierMaps.Newest(Data($"x\0{Old}\0junk\0{New}\0de_a,de_b\0de_c,de_c,de_c,de_c,de_c\0"));
+        Assert.Equal(New, string.Join(",", maps));
+    }
+
+    [Fact]
+    public void Finds_nothing_in_other_data() => Assert.Empty(PremierMaps.Newest(Data("\0de_dust2\0nothing here\0")));
+
+    [Fact]
+    public void Shows_unplayed_season_maps_and_keeps_old_ones_apart()
+    {
+        SavedMatch[] matches = [new() { MapId = "de_nuke", Us = 13, Them = 5 }, new() { MapId = "de_train", Us = 2, Them = 13 }];
+        var view = JsonSerializer.SerializeToNode(Statistics.Maps(matches, ["de_cache", "de_nuke"], _ => true))!;
+        Assert.Equal(["Nuke", "Cache"], view["premier"]!.AsArray().Select(m => (string)m!["name"]!));
+        Assert.Equal(0, (int)view["premier"]![1]!["played"]!);
+        Assert.Equal("Train", (string)view["other"]![0]!["name"]!);
+    }
+
+    private static byte[] Data(string text) => System.Text.Encoding.Latin1.GetBytes(text);
 }
 
 public class NamesTests

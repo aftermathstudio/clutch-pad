@@ -37,6 +37,8 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         ["/"] = ("index.html", "text/html; charset=utf-8"),
         ["/app.css"] = ("app.css", "text/css; charset=utf-8"),
         ["/app.js"] = ("app.js", "text/javascript; charset=utf-8"),
+        ["/text.woff2"] = ("text.woff2", "font/woff2"),
+        ["/display.woff2"] = ("display.woff2", "font/woff2"),
         ["/icon.png"] = ("icon.png", "image/png"),
     };
 
@@ -168,7 +170,7 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
         headers.CacheControl = "no-store";
-        headers.ContentSecurityPolicy = "default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; "
+        headers.ContentSecurityPolicy = "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; "
             + "script-src 'self'; connect-src 'self' ws:; form-action 'none'; base-uri 'none'";
         await next(context);
     }

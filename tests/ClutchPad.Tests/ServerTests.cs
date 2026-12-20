@@ -25,7 +25,7 @@ public sealed class ServerTests : IAsyncLifetime, IDisposable
     {
         AppData.Load();
         _match = new MatchTracker([], _art);
-        _demo = new Demo(_art);
+        _demo = new Demo(_art, ["de_mirage", "de_nuke"]);
         _server = new PadServer(_art, _pairing, _match, _demo.Sources);
     }
 

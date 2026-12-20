@@ -18,15 +18,18 @@ public sealed class Demo : IDisposable
     private readonly MatchTracker _match;
     private readonly DemoVoice _voice = new();
 
-    public Demo(IGameArt art)
+    public Demo(IGameArt art, IReadOnlyList<string> premierMaps)
     {
         _match = new MatchTracker(OlderMatches(DateTime.Now), art);
         Sources = new PadSources(_match, _voice, new DemoMixer());
+        _match.SetPremierMaps(premierMaps);
         _match.SetGameRunning(true);
         _ = Task.Run(Play);
     }
 
     public PadSources Sources { get; }
+
+    public void SetPremierMaps(IReadOnlyList<string> maps) => _match.SetPremierMaps(maps);
 
     public void Dispose() => _stop.Cancel();
 

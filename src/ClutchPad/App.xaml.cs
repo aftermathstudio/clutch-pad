@@ -18,6 +18,7 @@ public partial class App : Application
     private const string WakeName = @"Local\ClutchPad.Show";
 
     private readonly CancellationTokenSource _stop = new();
+    private readonly object _preparing = new();
     private EventWaitHandle? _wake;
     private Forms.NotifyIcon? _tray;
     private SetupWindow? _window;
@@ -30,6 +31,9 @@ public partial class App : Application
     public MatchTracker Match { get; private set; } = null!;
     public Pairing Pairing { get; private set; } = null!;
     public PadServer Server { get; private set; } = null!;
+
+    /// <summary>The maps of the current Premier season, empty when they are not known.</summary>
+    public IReadOnlyList<string> Season { get; private set; } = [];
 
     public string? GameFolder { get; private set; }
     public bool FeedReady { get; private set; }
@@ -53,7 +57,7 @@ public partial class App : Application
             }
 
             var ended = _demo;
-            _demo = value ? new Demo(Art) : null;
+            _demo = value ? new Demo(Art, Season) : null;
             Server.Sources = _demo?.Sources ?? RealSources;
             ended?.Dispose();
         }
@@ -185,6 +189,11 @@ public partial class App : Application
         do
         {
             bool running = GameFiles.IsRunning();
+            if (running && !Match.GameRunning)
+            {
+                _ = Task.Run(PrepareGame); // Steam may have updated the game: new pictures, or a new season
+            }
+
             GameNeedsRestart &= running;
             Match.SetGameRunning(running);
         }
@@ -193,6 +202,11 @@ public partial class App : Application
 
     private void PrepareGame()
     {
+        if (!Monitor.TryEnter(_preparing))
+        {
+            return;
+        }
+
         try
         {
             GameFolder = GameFiles.Find();
@@ -203,7 +217,11 @@ public partial class App : Application
 
             FeedReady = GameFiles.InstallFeed(
                 GameFolder, Server.Port, AppData.Settings.GameToken, out bool changed);
-            GameNeedsRestart = changed && GameFiles.IsRunning();
+            GameNeedsRestart |= changed && GameFiles.IsRunning();
+            Season = AppData.Settings.PremierMaps ?? PremierMaps.Read(GameFolder);
+            Match.SetPremierMaps(Season);
+            _demo?.SetPremierMaps(Season);
+            AppData.Log("Premier maps: " + (Season.Count > 0 ? string.Join(", ", Season) : "not found"));
             Art.Refresh(GameFolder, new PictureProgress(this));
         }
         catch (Exception e)
@@ -217,6 +235,7 @@ public partial class App : Application
             // The list of the game's files is large and only needed once, so give the memory back before a match.
             GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            Monitor.Exit(_preparing);
         }
     }
 

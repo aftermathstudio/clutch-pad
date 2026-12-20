@@ -27,9 +27,9 @@ public sealed record SavedMatch
 public static class Statistics
 {
     private const int RecentMatches = 10;
-    private const int MapsShown = 8;
+    private const int OtherMapsShown = 6;
 
-    public static object? Overall(IReadOnlyList<SavedMatch> matches, Func<string, bool> hasPicture)
+    public static object? Overall(IReadOnlyList<SavedMatch> matches)
     {
         if (matches.Count == 0)
         {
@@ -47,20 +47,38 @@ public static class Statistics
             mvps = matches.Sum(m => m.Mvps),
             streak = Streak(matches),
             recent = matches.TakeLast(RecentMatches).Select(m => m.Result).ToList(),
-            maps = matches
-                .GroupBy(m => m.MapId)
-                .OrderByDescending(g => g.Count())
-                .ThenBy(g => g.Key, StringComparer.Ordinal)
-                .Take(MapsShown)
-                .Select(g => new
-                {
-                    id = hasPicture(g.Key) ? g.Key : null,
-                    name = Names.Map(g.Key),
-                    wins = Wins(g),
-                    losses = Losses(g),
-                    killsPerDeath = KillsPerDeath(g),
-                })
-                .ToList(),
+        };
+    }
+
+    /// <summary>
+    /// The maps of the Premier season, played or not, and the other maps that were played. Without a season list
+    /// all played maps are in the second group.
+    /// </summary>
+    public static object Maps(
+        IReadOnlyList<SavedMatch> matches, IReadOnlyList<string> premier, Func<string, bool> hasPicture)
+    {
+        var played = matches.ToLookup(m => m.MapId);
+        object Row(string id)
+        {
+            var here = played[id].ToList();
+            return new
+            {
+                id = hasPicture(id) ? id : null,
+                name = Names.Map(id),
+                played = here.Count,
+                wins = Wins(here),
+                losses = Losses(here),
+                killsPerDeath = KillsPerDeath(here),
+            };
+        }
+
+        IEnumerable<string> MostPlayedFirst(IEnumerable<string> ids) =>
+            ids.OrderByDescending(id => played[id].Count()).ThenBy(id => id, StringComparer.Ordinal);
+
+        return new
+        {
+            premier = MostPlayedFirst(premier).Select(Row).ToList(),
+            other = MostPlayedFirst(played.Select(g => g.Key).Except(premier)).Take(OtherMapsShown).Select(Row).ToList(),
         };
     }
 
