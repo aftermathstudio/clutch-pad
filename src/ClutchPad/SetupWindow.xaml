@@ -1,0 +1,104 @@
+<Window x:Class="ClutchPad.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Clutch Pad" Width="640" Height="790" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Page}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True"
+        Icon="Assets/ClutchPad.ico">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel Margin="24,20,24,12">
+
+            <!-- Tablet -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel>
+                        <Ellipse x:Name="TabletDot" Width="11" Height="11" Margin="0,2,10,0" />
+                        <TextBlock Style="{StaticResource Heading}" Text="1. Tablet" />
+                    </DockPanel>
+                    <TextBlock x:Name="TabletText" Style="{StaticResource About}" />
+                    <Button x:Name="AllowButton" Style="{StaticResource Main}" Content="Allow on my network"
+                            HorizontalAlignment="Left" Margin="0,14,0,0" Click="OnAllow" />
+                    <DockPanel x:Name="PairPanel" Margin="0,16,0,0">
+                        <Border Background="White" CornerRadius="10" Padding="10" Width="176" Height="176"
+                                VerticalAlignment="Top">
+                            <Image x:Name="QrImage" RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                   AutomationProperties.Name="QR code with the address of the tablet page" />
+                        </Border>
+                        <StackPanel Margin="22,0,0,0">
+                            <TextBlock Text="Scan this with the camera of the tablet." FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource About}" Text="Or open this address in its browser:" />
+                            <TextBox x:Name="AddressText" IsReadOnly="True" Background="Transparent" BorderThickness="0"
+                                     Foreground="{StaticResource Ink}" FontSize="17" Padding="0" Margin="-2,2,0,0" />
+                            <TextBlock Style="{StaticResource About}" Margin="0,10,0,0" Text="and type this code:" />
+                            <TextBlock x:Name="CodeText" FontSize="30" LineHeight="38" FontWeight="SemiBold" />
+                            <Button Content="New code" HorizontalAlignment="Left" Margin="0,6,0,0" Click="OnNewCode" />
+                        </StackPanel>
+                    </DockPanel>
+                    <WrapPanel x:Name="PairedPanel" Margin="0,14,0,0">
+                        <Button Content="Connect another" Margin="0,0,8,0" Click="OnConnectAnother" />
+                        <Button Content="Disconnect all" Click="OnForgetTablets" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Counter-Strike 2 -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel>
+                        <Ellipse x:Name="GameDot" Width="11" Height="11" Margin="0,2,10,0" />
+                        <TextBlock Style="{StaticResource Heading}" Text="2. Counter-Strike 2" />
+                    </DockPanel>
+                    <TextBlock x:Name="GameText" Style="{StaticResource About}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Discord -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <DockPanel>
+                        <Ellipse x:Name="DiscordDot" Width="11" Height="11" Margin="0,2,10,0" />
+                        <TextBlock Style="{StaticResource Heading}" Text="3. Discord (optional)" />
+                    </DockPanel>
+                    <TextBlock x:Name="DiscordText" Style="{StaticResource About}" />
+                    <Button x:Name="DiscordStart" Content="Set up Discord" HorizontalAlignment="Left"
+                            Margin="0,14,0,0" Click="OnDiscordStart" />
+                    <Button x:Name="DiscordForget" Content="Disconnect" HorizontalAlignment="Left"
+                            Margin="0,14,0,0" Click="OnDiscordForget" />
+                    <StackPanel x:Name="DiscordSteps" Margin="0,14,0,0" Visibility="Collapsed">
+                        <TextBlock Text="Discord only opens voice control to apps you made yourself, so you make a free one. It takes about two minutes, once." />
+                        <TextBlock Margin="0,12,0,0"><Run FontWeight="SemiBold">1.</Run> Open the developer page, choose <Run FontWeight="SemiBold">New Application</Run>, type any name and choose <Run FontWeight="SemiBold">Create</Run>.</TextBlock>
+                        <Button Content="Open the developer page" HorizontalAlignment="Left" Margin="0,8,0,0" Click="OnDeveloperPage" />
+                        <TextBlock Margin="0,12,0,0"><Run FontWeight="SemiBold">2.</Run> In the menu on the left choose <Run FontWeight="SemiBold">OAuth2</Run>. Under <Run FontWeight="SemiBold">Redirects</Run> choose <Run FontWeight="SemiBold">Add Redirect</Run>, paste this address and choose <Run FontWeight="SemiBold">Save Changes</Run>.</TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBox x:Name="RedirectText" IsReadOnly="True" Width="190" Style="{StaticResource Field}" Margin="0,0,8,0" />
+                            <Button Content="Copy" Click="OnCopyRedirect" />
+                        </StackPanel>
+                        <TextBlock Margin="0,12,0,0"><Run FontWeight="SemiBold">3.</Run> On the same page copy the <Run FontWeight="SemiBold">Client ID</Run>. For the <Run FontWeight="SemiBold">Client Secret</Run> choose <Run FontWeight="SemiBold">Reset Secret</Run> first, then copy it. Paste both here.</TextBlock>
+                        <Label Content="Client ID" Target="{Binding ElementName=ClientId}" Foreground="{StaticResource Soft}" Padding="0" Margin="0,10,0,0" />
+                        <TextBox x:Name="ClientId" Style="{StaticResource Field}" TextChanged="OnKeysChanged" />
+                        <Label Content="Client Secret" Target="{Binding ElementName=ClientSecret}" Foreground="{StaticResource Soft}" Padding="0" />
+                        <PasswordBox x:Name="ClientSecret" Style="{StaticResource Field}" PasswordChanged="OnKeysChanged" />
+                        <TextBlock><Run FontWeight="SemiBold">4.</Run> Keep the Discord program open, choose Connect, then <Run FontWeight="SemiBold">Authorize</Run> in the window that Discord shows.</TextBlock>
+                        <Button x:Name="DiscordConnect" Style="{StaticResource Main}" Content="Connect" IsEnabled="False"
+                                HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnDiscordConnect" />
+                    </StackPanel>
+                    <TextBlock x:Name="DiscordProblem" Foreground="{StaticResource Bad}" Margin="0,10,0,0" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <!-- Options -->
+            <Border Style="{StaticResource CardBorder}">
+                <StackPanel>
+                    <CheckBox x:Name="AutostartBox" Content="Start with Windows" Click="OnAutostart" />
+                    <CheckBox x:Name="DemoBox" Margin="0,12,0,0" Click="OnDemo"
+                              Content="Show a demo match on the tablet (invented, nothing is saved)" />
+                </StackPanel>
+            </Border>
+
+            <DockPanel Margin="4,0,4,8">
+                <Button DockPanel.Dock="Right" Content="Open log folder" Padding="10,5" Click="OnLogs" />
+                <TextBlock x:Name="AboutText" Style="{StaticResource About}" FontSize="12.5" VerticalAlignment="Center" Margin="0" />
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
