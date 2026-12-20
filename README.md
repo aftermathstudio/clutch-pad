@@ -1,11 +1,9 @@
-<p align="center"><img src="docs/icon.png" width="110" alt=""></p>
+<p align="center"><img src="docs/banner.jpg" alt="Clutch Pad: the classic look and the PRO THEME on two tablets"></p>
 
-<h1 align="center">Clutch Pad</h1>
+<p align="center"><b>Turn a spare tablet into a live Counter-Strike 2 and Discord panel.</b><br>
+Free and open source. No account, no subscription, and nothing leaves your home network.</p>
 
-<p align="center">Turn a spare tablet into a live Counter-Strike 2 and Discord panel.<br>
-Free, open source, and nothing leaves your home network.</p>
-
-![A live match on the tablet: score, round clock, health, weapon, map and the Discord call](docs/match.jpg)
+<p align="center">Windows 10 and 11 &nbsp;·&nbsp; iPad and Android tablets &nbsp;·&nbsp; two looks, one switch</p>
 
 ## What it does
 
@@ -16,30 +14,47 @@ Free, open source, and nothing leaves your home network.</p>
 - **Mixes your sound.** Separate sliders for CS2, Discord and the whole PC, and a switch for your microphone.
 - **Celebrates.** Full-screen moments for a win, a loss and an MVP round.
 - **Knows this season's Premier maps.** Your record on each of them, also the ones you have not played yet. When Valve changes the map pool, Clutch Pad follows by itself after the next CS2 update.
-- **Two looks.** The classic look, or tick **PRO THEME** in the window for a scoreboard look with big numbers and colour. Open tablets switch by themselves.
 - **Keeps your stats.** Win rate, kills per death, headshots, your last 10 results and every map you play.
 
 Works on any iPad or Android tablet, from 7 inches up to 14.6, upright or on its side, and on a phone. There is nothing to install on the tablet, it only needs a browser.
 
-| Bomb planted | Between matches |
-| --- | --- |
-| ![The score bar turns red](docs/bomb.jpg) | ![Overall stats and maps](docs/stats.jpg) |
-| **Victory** | **MVP** |
-| ![Victory screen with confetti](docs/victory.jpg) | ![MVP banner](docs/mvp.jpg) |
-| **Android tablet, upright** | **Phone** |
-| ![The page on an upright 11-inch Android tablet](docs/portrait.jpg) | ![The page on a phone](docs/phone.jpg) |
+## Two looks, one switch
 
-### PRO THEME
+**Classic** is the default: calm cards over a picture of the map you play. **PRO THEME** is a broadcast scoreboard: one solid band of colour that tells you the state at a glance, blue or amber for your side, red while the bomb is planted, grey when you are out. Switch with **PRO THEME on the tablet** in the Clutch Pad window. Open tablets change by themselves, in about a second.
 
-Tick **PRO THEME on the tablet** in the Clutch Pad window. The band at the top is one solid colour, and the colour is the message: blue or amber for your side, red while the bomb is planted, grey when you are out.
-
-| Live match | Between matches |
-| --- | --- |
-| ![PRO THEME during a match](docs/pro-match.jpg) | ![PRO THEME between matches](docs/pro-stats.jpg) |
-| **Bomb planted** | **Victory** |
-| ![PRO THEME with the bomb planted](docs/pro-bomb.jpg) | ![PRO THEME victory](docs/pro-victory.jpg) |
-| **Upright tablet** | **Phone** |
-| ![PRO THEME on an upright tablet](docs/pro-portrait.jpg) | ![PRO THEME on a phone](docs/pro-phone.jpg) |
+<table>
+<tr><th width="50%">Classic</th><th width="50%">PRO THEME</th></tr>
+<tr><td colspan="2" align="center"><b>Live match</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-match.jpg" width="100%" alt="Classic: a live match with score, round clock, health, weapon, map and the Discord call"></td>
+<td width="50%"><img src="docs/screens/pro-match.jpg" width="100%" alt="PRO THEME: a live match with score, round clock, health, weapon, map and the Discord call"></td>
+</tr>
+<tr><td colspan="2" align="center"><b>Bomb planted</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-bomb.jpg" width="100%" alt="Classic: the bomb is planted"></td>
+<td width="50%"><img src="docs/screens/pro-bomb.jpg" width="100%" alt="PRO THEME: the bomb is planted"></td>
+</tr>
+<tr><td colspan="2" align="center"><b>Between matches</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-stats.jpg" width="100%" alt="Classic: overall stats and this season's Premier maps"></td>
+<td width="50%"><img src="docs/screens/pro-stats.jpg" width="100%" alt="PRO THEME: overall stats and this season's Premier maps"></td>
+</tr>
+<tr><td colspan="2" align="center"><b>Victory</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-victory.jpg" width="100%" alt="Classic: the victory screen"></td>
+<td width="50%"><img src="docs/screens/pro-victory.jpg" width="100%" alt="PRO THEME: the victory screen"></td>
+</tr>
+<tr><td colspan="2" align="center"><b>Upright tablet</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-portrait.jpg" width="100%" alt="Classic: an upright 11-inch Android tablet"></td>
+<td width="50%"><img src="docs/screens/pro-portrait.jpg" width="100%" alt="PRO THEME: an upright 11-inch Android tablet"></td>
+</tr>
+<tr><td colspan="2" align="center"><b>Phone</b></td></tr>
+<tr>
+<td width="50%"><img src="docs/screens/classic-phone.jpg" width="100%" alt="Classic: a phone"></td>
+<td width="50%"><img src="docs/screens/pro-phone.jpg" width="100%" alt="PRO THEME: a phone"></td>
+</tr>
+</table>
 
 The names and numbers in these pictures are invented. They come from the demo that is built into the app.
 
@@ -60,7 +75,7 @@ You can also [build it yourself](#build-it-yourself).
 
 ## Connect your tablet
 
-<img src="docs/window.png" width="420" align="right" alt="The Clutch Pad window with a QR code">
+<img src="docs/screens/window.png" width="420" align="right" alt="The Clutch Pad window with a QR code">
 
 1. In the Clutch Pad window choose **Allow on my network**. Windows asks for permission once.
 2. Choose **iPad** or **Android** at the top of the window. It shows the steps for your tablet, the same as here.
@@ -83,7 +98,7 @@ You can also [build it yourself](#build-it-yourself).
 
 The code works once and for 10 minutes. **New code** gives you another one. After that the tablet stays connected, also after a restart. **Add another** connects a second tablet.
 
-<img src="docs/android.jpg" width="420" alt="On Android the page offers full screen right after it connects">
+<img src="docs/screens/classic-android.jpg" width="420" alt="On Android the page offers full screen right after it connects">
 
 <br clear="right">
 
@@ -105,7 +120,7 @@ Discord only opens voice control to apps that you made yourself. So you make a f
 4. Beside **Client Secret** choose **Reset Secret**, confirm it, and copy the secret into Clutch Pad.
 5. Keep the Discord program open on your PC and choose **Connect**. Discord shows a window: choose **Authorize**.
 
-<img src="docs/discord.png" width="420" alt="The Discord steps in the Clutch Pad window">
+<img src="docs/screens/discord.png" width="420" alt="The Discord steps in the Clutch Pad window">
 
 Treat the Client Secret like a password. Clutch Pad stores it encrypted for your Windows account and sends it only to Discord.
 
