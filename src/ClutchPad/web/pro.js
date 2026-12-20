@@ -88,6 +88,7 @@ function receive(message) {
   if (message.game) {
     state.game = message.game;
     drawGame();
+    drawAsk(message.game);
   }
   if (message.voice) {
     state.voice = message.voice;
@@ -615,3 +616,24 @@ document.addEventListener("click", (event) => {
 document.addEventListener("contextmenu", (event) => event.preventDefault());
 
 connect();
+
+// ---------- A friendly ask for a coffee, after a finished match and never during one ----------
+
+const COFFEE = "https://buymeacoffee.com/";
+
+function drawAsk(game) {
+  const page = game.support;
+  const show = Boolean(page?.startsWith(COFFEE)) && !game.live;
+  if (show) {
+    $("#coffee").href = page;
+  }
+  $("#ask").hidden = !show;
+}
+
+function answerAsk(answer) {
+  $("#ask").hidden = true;
+  send({ do: "support", answer });
+}
+
+$("#coffee").onclick = () => answerAsk("yes"); // the link itself opens the page in the browser
+$("#notnow").onclick = () => answerAsk("no");

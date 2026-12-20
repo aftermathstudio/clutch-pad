@@ -1393,3 +1393,66 @@ svg {
     display: none;
   }
 }
+
+/* ---------- The ask for a coffee: a block of the band's paper ---------- */
+
+#ask {
+  position: fixed;
+  right: max(var(--pad), env(safe-area-inset-right));
+  bottom: max(var(--pad), env(safe-area-inset-bottom));
+  width: min(27rem, calc(100vw - 2 * var(--pad)));
+  padding: 1.4rem 1.5rem 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0.6rem 0.6rem 0 var(--ink);
+  animation: ask-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+#ask h2 {
+  margin-bottom: 0.5rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2.4rem;
+  line-height: 0.95;
+}
+
+#ask p {
+  line-height: 1.4;
+}
+
+.ask-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.ask-buttons a,
+.ask-buttons button {
+  flex: 1;
+  min-height: var(--touch);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#coffee {
+  background: var(--t);
+  color: var(--ink);
+}
+
+#notnow {
+  background: var(--raised);
+  color: var(--paper);
+}
+
+@keyframes ask-in {
+  from {
+    transform: translateY(120%);
+  }
+}
+
+#moment.on ~ #ask,
+.pairing #ask {
+  display: none;
+}

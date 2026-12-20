@@ -267,5 +267,7 @@ public partial class SetupWindow : Window
 
     private void OnDemo(object sender, RoutedEventArgs e) => _app.DemoRunning = DemoBox.IsChecked == true;
 
+    private void OnCoffee(object sender, RoutedEventArgs e) => Shell.Open(Support.Page);
+
     private void OnLogs(object sender, RoutedEventArgs e) => Shell.Open(AppData.Folder);
 }

@@ -54,6 +54,9 @@
 
         <DockPanel Grid.Column="1">
             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Caption}" Width="Auto" Padding="14,0" Foreground="{StaticResource Wait}"
+                        Content="Buy me a coffee" Click="OnCoffee" Cursor="Hand"
+                        ToolTip="Clutch Pad is free. If it makes your games better, you can support it." />
                 <Button Style="{StaticResource Caption}" Click="OnMinimize" AutomationProperties.Name="Minimize">
                     <Path Data="M0,0.5 H11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" />
                 </Button>

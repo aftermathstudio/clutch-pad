@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using ClutchPad.Core;
 
 namespace ClutchPad.Game;
 
@@ -43,6 +44,12 @@ public sealed class MatchTracker
 
     /// <summary>Something changed.</summary>
     public event Action? Changed;
+
+    /// <summary>Only the real matches of the player lead to the ask for a coffee, not the demo.</summary>
+    public bool AsksForSupport { get; set; } = true;
+
+    /// <summary>Sends the view again, after something outside the match changed it.</summary>
+    public void Refresh() => Changed?.Invoke();
 
     /// <summary>A match has ended. Carries all matches, ready to be stored.</summary>
     public event Action<IReadOnlyList<SavedMatch>>? MatchSaved;
@@ -133,6 +140,7 @@ public sealed class MatchTracker
                 live = live == null ? null : LiveView(live),
                 overall = live == null ? Statistics.Overall(_matches) : null,
                 maps = live == null ? Statistics.Maps(_matches, _premierMaps, HasPicture) : null,
+                support = live == null && AsksForSupport && Support.ShouldAsk(_matches.Count) ? Support.Page : null,
                 evening = Statistics.Evening(_matches, _now(), HasPicture),
             };
         }

@@ -387,6 +387,10 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
             case "startGame":
                 Shell.Open("steam://rungameid/730");
                 return "Starting CS2";
+            case "support":
+                Support.Answer((string?)message["answer"] == "yes");
+                _sources.Match.Refresh();
+                return null;
             case "openDiscord":
                 Shell.Open("discord://-/");
                 return "Opening Discord";

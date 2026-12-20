@@ -22,6 +22,7 @@ public sealed class Demo : IDisposable
     {
         _match = new MatchTracker(OlderMatches(DateTime.Now), art);
         Sources = new PadSources(_match, _voice, new DemoMixer());
+        _match.AsksForSupport = false;
         _match.SetPremierMaps(premierMaps);
         _match.SetGameRunning(true);
         _ = Task.Run(Play);

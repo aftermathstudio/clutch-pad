@@ -122,6 +122,37 @@ public class PremierMapsTests
     private static byte[] Data(string text) => System.Text.Encoding.Latin1.GetBytes(text);
 }
 
+[Collection("settings")]
+public class SupportTests
+{
+    [Fact]
+    public void Asks_after_the_first_match_then_after_25_then_never()
+    {
+        AppData.Load();
+        AppData.Settings.SupportAsks = 0;
+        AppData.Settings.SupportGiven = false;
+        Assert.False(Support.ShouldAsk(0));
+        Assert.True(Support.ShouldAsk(1));
+        Support.Answer(gave: false);
+        Assert.False(Support.ShouldAsk(24));
+        Assert.True(Support.ShouldAsk(25));
+        Support.Answer(gave: false);
+        Assert.False(Support.ShouldAsk(500));
+    }
+
+    [Fact]
+    public void Never_asks_again_after_the_coffee()
+    {
+        AppData.Load();
+        AppData.Settings.SupportAsks = 0;
+        AppData.Settings.SupportGiven = false;
+        Support.Answer(gave: true);
+        Assert.False(Support.ShouldAsk(25));
+        AppData.Settings.SupportAsks = 0;
+        AppData.Settings.SupportGiven = false;
+    }
+}
+
 public class NamesTests
 {
     [Theory]

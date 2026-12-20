@@ -3,6 +3,8 @@
 <p align="center"><b>Turn a spare tablet into a live Counter-Strike 2 and Discord panel.</b><br>
 Free and open source. No account, no subscription, and nothing leaves your home network.</p>
 
+<p align="center"><a href="https://buymeacoffee.com/aftermathstudio"><img src="https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee"></a></p>
+
 <p align="center">Windows 10 and 11 &nbsp;·&nbsp; iPad and Android tablets &nbsp;·&nbsp; two looks, one switch</p>
 
 ## What it does
@@ -187,6 +189,14 @@ This runs the tests and writes `dist\ClutchPad.exe`.
 | `src/ClutchPad/web` | The page on the tablet, in plain HTML, CSS and JavaScript |
 
 Set `CLUTCHPAD_DATA` and `CLUTCHPAD_PORT` to run a second copy with its own settings. Ideas, bug reports and pull requests are welcome.
+
+## Support
+
+Clutch Pad is free, with no ads, no account and no tracking, and it stays that way. If it makes your games better, you can [buy me a coffee](https://buymeacoffee.com/aftermathstudio). It keeps the project going.
+
+After your first finished match, the tablet asks once in a small card. It asks one more time after 25 matches, and never again after you choose **Buy me a coffee**. It never shows during a match. The **Buy me a coffee** button in the Clutch Pad window is always there.
+
+<img src="docs/screens/support.jpg" width="560" alt="The small card on the tablet that asks for a coffee">
 
 ## License
 

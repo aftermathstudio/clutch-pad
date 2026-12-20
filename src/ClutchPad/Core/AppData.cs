@@ -18,6 +18,11 @@ public sealed class Settings
     /// <summary>The note about the tray icon has been shown once.</summary>
     public bool TrayHintShown { get; set; }
 
+    /// <summary>How often the tablet asked for a coffee, and whether the coffee was chosen.</summary>
+    public int SupportAsks { get; set; }
+
+    public bool SupportGiven { get; set; }
+
     /// <summary>The newer, scoreboard look on the tablet instead of the classic one.</summary>
     public bool ProTheme { get; set; }
 }

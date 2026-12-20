@@ -11,6 +11,7 @@ using ClutchPad.Server;
 namespace ClutchPad.Tests;
 
 /// <summary>Talks to the real server, on this PC only.</summary>
+[Collection("settings")]
 public sealed class ServerTests : IAsyncLifetime, IDisposable
 {
     private const string Address = "127.0.0.1:18388";
