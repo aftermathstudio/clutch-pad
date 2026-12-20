@@ -156,8 +156,10 @@
 
                     <Border Style="{StaticResource Part}">
                         <StackPanel>
-                            <CheckBox x:Name="AutostartBox" Content="Start with Windows" Click="OnAutostart" />
-                            <CheckBox x:Name="DemoBox" Margin="0,12,0,0" Click="OnDemo"
+                            <CheckBox x:Name="AutostartBox" Margin="0,0,0,12" Content="Start with Windows" Click="OnAutostart" />
+                            <CheckBox x:Name="ProBox" Margin="0,0,0,12" Checked="OnProTheme" Unchecked="OnProTheme"
+                                      Content="PRO THEME on the tablet: the scoreboard look" />
+                            <CheckBox x:Name="DemoBox" Click="OnDemo"
                                       Content="Show a demo match on the tablet (invented, nothing is saved)" />
                             <DockPanel Margin="0,20,0,0">
                                 <Button DockPanel.Dock="Right" Content="Log folder" HorizontalAlignment="Right" Click="OnLogs" />

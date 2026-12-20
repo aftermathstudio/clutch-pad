@@ -84,7 +84,7 @@ public partial class App : Application
         Match.MatchSaved += matches => AppData.Write(MatchesFile, matches);
         Pairing = new Pairing(AppData.Read<List<string>>(DevicesFile) ?? []);
         Pairing.DevicesChanged += devices => AppData.Write(DevicesFile, devices);
-        Server = new PadServer(Art, Pairing, Match, RealSources);
+        Server = new PadServer(Art, Pairing, Match, RealSources) { ProTheme = AppData.Settings.ProTheme };
 
         AddTrayIcon();
         _ = Task.Run(WaitForSecondStart);

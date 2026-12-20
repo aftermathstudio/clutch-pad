@@ -16,6 +16,7 @@ Free, open source, and nothing leaves your home network.</p>
 - **Mixes your sound.** Separate sliders for CS2, Discord and the whole PC, and a switch for your microphone.
 - **Celebrates.** Full-screen moments for a win, a loss and an MVP round.
 - **Knows this season's Premier maps.** Your record on each of them, also the ones you have not played yet. When Valve changes the map pool, Clutch Pad follows by itself after the next CS2 update.
+- **Two looks.** The classic look, or tick **PRO THEME** in the window for a scoreboard look with big numbers and colour. Open tablets switch by themselves.
 - **Keeps your stats.** Win rate, kills per death, headshots, your last 10 results and every map you play.
 
 Works on any iPad or Android tablet, from 7 inches up to 14.6, upright or on its side, and on a phone. There is nothing to install on the tablet, it only needs a browser.
@@ -27,6 +28,18 @@ Works on any iPad or Android tablet, from 7 inches up to 14.6, upright or on its
 | ![Victory screen with confetti](docs/victory.jpg) | ![MVP banner](docs/mvp.jpg) |
 | **Android tablet, upright** | **Phone** |
 | ![The page on an upright 11-inch Android tablet](docs/portrait.jpg) | ![The page on a phone](docs/phone.jpg) |
+
+### PRO THEME
+
+Tick **PRO THEME on the tablet** in the Clutch Pad window. The band at the top is one solid colour, and the colour is the message: blue or amber for your side, red while the bomb is planted, grey when you are out.
+
+| Live match | Between matches |
+| --- | --- |
+| ![PRO THEME during a match](docs/pro-match.jpg) | ![PRO THEME between matches](docs/pro-stats.jpg) |
+| **Bomb planted** | **Victory** |
+| ![PRO THEME with the bomb planted](docs/pro-bomb.jpg) | ![PRO THEME victory](docs/pro-victory.jpg) |
+| **Upright tablet** | **Phone** |
+| ![PRO THEME on an upright tablet](docs/pro-portrait.jpg) | ![PRO THEME on a phone](docs/pro-phone.jpg) |
 
 The names and numbers in these pictures are invented. They come from the demo that is built into the app.
 

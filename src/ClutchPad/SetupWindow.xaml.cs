@@ -29,6 +29,7 @@ public partial class SetupWindow : Window
         StateChanged += (_, _) => Root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
         AutostartBox.IsChecked = Autostart.Enabled;
         DemoBox.IsChecked = _app.DemoRunning;
+        ProBox.IsChecked = AppData.Settings.ProTheme;
         RedirectText.Text = DiscordVoice.RedirectAddress;
         AboutText.Text = $"Clutch Pad {GetType().Assembly.GetName().Version?.ToString(3)}. Free and open source.";
 
@@ -256,6 +257,13 @@ public partial class SetupWindow : Window
     // ---------- Options ----------
 
     private void OnAutostart(object sender, RoutedEventArgs e) => Autostart.Enabled = AutostartBox.IsChecked == true;
+
+    private void OnProTheme(object sender, RoutedEventArgs e)
+    {
+        AppData.Settings.ProTheme = ProBox.IsChecked == true;
+        AppData.Save();
+        _app.Server.ProTheme = AppData.Settings.ProTheme;
+    }
 
     private void OnDemo(object sender, RoutedEventArgs e) => _app.DemoRunning = DemoBox.IsChecked == true;
 

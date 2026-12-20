@@ -34,15 +34,19 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private static readonly Dictionary<string, (string File, string Type)> Pages = new()
     {
-        ["/"] = ("index.html", "text/html; charset=utf-8"),
+        ["/index.html"] = ("index.html", "text/html; charset=utf-8"),
+        ["/pro.html"] = ("pro.html", "text/html; charset=utf-8"),
         ["/app.css"] = ("app.css", "text/css; charset=utf-8"),
         ["/app.js"] = ("app.js", "text/javascript; charset=utf-8"),
+        ["/pro.css"] = ("pro.css", "text/css; charset=utf-8"),
+        ["/pro.js"] = ("pro.js", "text/javascript; charset=utf-8"),
         ["/text.woff2"] = ("text.woff2", "font/woff2"),
         ["/display.woff2"] = ("display.woff2", "font/woff2"),
         ["/icon.png"] = ("icon.png", "image/png"),
     };
 
     private readonly ConcurrentDictionary<Client, byte> _clients = new();
+    private bool _proTheme;
     private readonly Dictionary<string, byte[]> _pages = Pages.Values.ToDictionary(p => p.File, p => Resource(p.File));
     private readonly SemaphoreSlim _starting = new(1, 1);
     private PadSources _sources = sources;
@@ -118,6 +122,23 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         }
     }
 
+    /// <summary>The look of the tablet page. Tablets that are open load the other page by themselves.</summary>
+    public bool ProTheme
+    {
+        get => _proTheme;
+        set
+        {
+            _proTheme = value;
+            foreach (var client in _clients.Keys)
+            {
+                _ = client.Send("version", JsonSerializer.Serialize(PageVersion));
+            }
+        }
+    }
+
+    // A tablet reloads when this changes: after an update of the app, or for the other theme.
+    private string PageVersion => _pageVersion + (ProTheme ? "-pro" : "");
+
     private static byte[] Resource(string file)
     {
         using var stream = typeof(PadServer).Assembly.GetManifestResourceStream("web/" + file)!;
@@ -140,6 +161,7 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         var app = builder.Build();
         app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = TimeSpan.FromSeconds(10) });
         app.Use(Guard);
+        app.MapGet("/", context => SendPage(context, ProTheme ? "pro.html" : "index.html", "text/html; charset=utf-8"));
         foreach (var (path, page) in Pages)
         {
             app.MapGet(path, context => SendPage(context, page.File, page.Type));
@@ -294,7 +316,7 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         ClientsChanged?.Invoke();
         try
         {
-            await client.Send("version", JsonSerializer.Serialize(_pageVersion));
+            await client.Send("version", JsonSerializer.Serialize(PageVersion));
             SendAll();
             await Receive(client);
         }

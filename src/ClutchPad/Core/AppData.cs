@@ -17,6 +17,9 @@ public sealed class Settings
 
     /// <summary>The note about the tray icon has been shown once.</summary>
     public bool TrayHintShown { get; set; }
+
+    /// <summary>The newer, scoreboard look on the tablet instead of the classic one.</summary>
+    public bool ProTheme { get; set; }
 }
 
 /// <summary>The data folder, the settings and the log.</summary>

@@ -48,6 +48,15 @@ public sealed class ServerTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
+    public async Task Serves_the_classic_page_unless_the_pro_theme_is_on()
+    {
+        Assert.Contains("/app.js", await _http.GetStringAsync("/"));
+        _server.ProTheme = true;
+        Assert.Contains("/pro.js", await _http.GetStringAsync("/"));
+        Assert.Equal(HttpStatusCode.OK, (await _http.GetAsync("/pro.css")).StatusCode);
+    }
+
+    [Fact]
     public async Task Takes_the_game_feed_only_with_the_right_token()
     {
         string Feed(string token) =>

@@ -1,0 +1,1395 @@
+/*
+  The page is built like a broadcast scoreboard. The band at the top is one solid colour, and that colour is the
+  message: blue and amber are the two sides, red is the bomb, grey means you are out. Everything below is ruled ink.
+*/
+
+@font-face {
+  font-family: "Clutch Text";
+  src: url("/text.woff2") format("woff2");
+  font-weight: 400 600;
+}
+
+@font-face {
+  font-family: "Clutch Display";
+  src: url("/display.woff2") format("woff2");
+  font-weight: 600 800;
+}
+
+:root {
+  --ink: #101214;
+  --ground: #16191c;
+  --raised: #262b30;
+  --rule: #343b42;
+  --paper: #eef1f0;
+  --soft: #a9b3ba;
+  --ct: #7db5ee;
+  --t: #efb03c;
+  --bomb: #ff5039;
+  --out: #98a1a7;
+  --calm: #d9dedb;
+  --field: var(--calm);
+  --danger: #c93a28;
+
+  --touch: max(2.9rem, 48px);
+  --pad: 1.1rem;
+  --display: "Clutch Display", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+
+  /* One unit drives the whole page: it follows the shorter fit of width and height, within readable limits. */
+  font-size: clamp(12.5px, min(1.5vw, 2.05vh), 30px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--paper);
+  font-family: "Clutch Text", system-ui, sans-serif;
+  line-height: 1.25;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  min-height: var(--touch);
+  border: 0;
+  border-radius: 0;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:active {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.big {
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 0.86;
+  font-feature-settings: "tnum";
+}
+
+/* ---------- Frame ---------- */
+
+.ct {
+  --field: var(--ct);
+}
+
+.t {
+  --field: var(--t);
+}
+
+.out {
+  --field: var(--out);
+}
+
+#app {
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(17rem, 25%) minmax(0, 1fr);
+  grid-template-areas: "band band" "voice main" "sound sound";
+  transition: opacity 0.2s;
+}
+
+.offline #app {
+  opacity: 0.3;
+}
+
+#band {
+  grid-area: band;
+  position: relative;
+  overflow: hidden;
+  padding: max(0.8rem, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) 0
+    max(var(--pad), env(safe-area-inset-left));
+  background: var(--field);
+  color: var(--ink);
+  transition: background-color 0.25s;
+}
+
+/* The map, printed into the colour of the band. */
+#photo {
+  position: absolute;
+  inset: 0;
+  background: center 40% / cover;
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: multiply;
+  opacity: 0.2;
+}
+
+#band > :not(#photo) {
+  position: relative;
+}
+
+.bomb #band {
+  animation: bomb 0.9s steps(1) infinite;
+}
+
+@keyframes bomb {
+  0% {
+    background-color: var(--bomb);
+  }
+  60% {
+    background-color: var(--field);
+  }
+}
+
+#top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--touch);
+}
+
+#where {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  white-space: nowrap;
+}
+
+#where .big {
+  font-size: 2.3rem;
+}
+
+#where span {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+#time {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  font-weight: 600;
+  font-size: 1.15rem;
+  font-feature-settings: "tnum";
+}
+
+#fullscreen {
+  width: var(--touch);
+  margin-right: -0.7rem;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+#sum {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+/* ---------- Band in a match ---------- */
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 2.2rem;
+  font-size: 12.5rem;
+}
+
+.score .them {
+  opacity: 0.5;
+}
+
+.status {
+  min-width: 0;
+  text-align: right;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.status .big {
+  font-size: 6rem;
+  margin-bottom: 0.5rem;
+}
+
+.status .big.clock {
+  font-size: 12.5rem;
+  margin: 0;
+}
+
+.status .late {
+  animation: late 1s steps(1) infinite;
+}
+
+@keyframes late {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.rounds {
+  display: flex;
+  gap: 3px;
+  height: 1.1rem;
+  margin: 0 calc(-1 * var(--pad));
+  padding: 0 var(--pad);
+  background: var(--ink);
+}
+
+.rounds i {
+  flex: 1;
+  border: solid var(--ink);
+  border-width: 3px 0;
+  background: var(--raised);
+}
+
+.rounds .half {
+  margin-left: 0.8rem;
+}
+
+.rounds .CT {
+  background: var(--ct);
+}
+
+.rounds .T {
+  background: var(--t);
+}
+
+/* ---------- Band between matches ---------- */
+
+.facts {
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem 2.2rem;
+}
+
+.facts div {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.facts .big {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 3.9rem;
+}
+
+.facts .first .big {
+  font-size: 8.4rem;
+}
+
+.form {
+  flex: none;
+  text-align: right;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.form div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 0.5rem;
+}
+
+.form i {
+  width: 1.6rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  border: 3px solid var(--ink);
+}
+
+.form .won {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.form i:not(.won) {
+  align-self: flex-end;
+  height: 2rem;
+}
+
+#band .start {
+  min-height: calc(var(--touch) * 1.15);
+  padding: 0 1.8rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.15rem;
+}
+
+/* ---------- Voice call ---------- */
+
+#voice {
+  grid-area: voice;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--rule);
+  padding-left: env(safe-area-inset-left);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  min-height: var(--touch);
+  padding-left: var(--pad);
+  border-bottom: 2px solid var(--rule);
+}
+
+.title h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.title button {
+  align-self: stretch;
+  padding: 0 1.1rem;
+  background: none;
+  color: var(--soft);
+}
+
+#voice > p {
+  flex: 1;
+  padding: 1rem var(--pad);
+  color: var(--soft);
+  line-height: 1.45;
+}
+
+.people {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.person {
+  display: flex;
+  align-items: stretch;
+  min-height: max(3.2rem, 50px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.person .name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0.5rem 0 var(--pad);
+  background: none;
+  text-align: left;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.person .name span {
+  max-width: 100%;
+}
+
+.person small {
+  font-size: max(0.82rem, 12px);
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.person .step {
+  width: var(--touch);
+  background: none;
+  border-left: 1px solid var(--rule);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.person .step:active {
+  background: var(--paper);
+}
+
+/* Whoever talks lights up as a whole row, so it can be seen without looking for it. */
+.person.speaking {
+  background: var(--field);
+  color: var(--ink);
+}
+
+.person.speaking small {
+  color: inherit;
+}
+
+.person.silent .name > span {
+  color: var(--soft);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.two {
+  display: flex;
+  flex: none;
+  border-top: 2px solid var(--rule);
+}
+
+.two button + button {
+  border-left: 2px solid var(--ground);
+}
+
+.wide {
+  flex: 1;
+  width: 100%;
+  min-height: max(3.5rem, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 0.5rem;
+}
+
+.off {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ---------- Sound: each slider is a block that fills up ---------- */
+
+#sound {
+  grid-area: sound;
+  display: flex;
+  border-top: 2px solid var(--rule);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.channel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  border-right: 2px solid var(--rule);
+}
+
+.channel > button,
+.mic {
+  flex: none;
+  width: max(3.6rem, 52px);
+  min-height: max(3.9rem, 56px);
+  display: grid;
+  place-items: center;
+  background: var(--ground);
+}
+
+.channel > button:active,
+.mic:active {
+  background: var(--paper);
+}
+
+.channel.muted > button,
+.mic.off {
+  background: var(--danger);
+  color: #fff;
+}
+
+.mic {
+  width: auto;
+  min-width: 9rem;
+  padding: 0 1.1rem;
+  grid-auto-flow: column;
+  gap: 0.6rem;
+}
+
+.fader {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(90deg, var(--level-color, #4a545d) var(--level), var(--raised) var(--level));
+}
+
+.muted .fader {
+  --level-color: #343b42;
+}
+
+.fader span,
+.fader output {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  font-weight: 600;
+}
+
+.fader span {
+  left: 0.9rem;
+}
+
+.fader output {
+  right: 0.9rem;
+  font-feature-settings: "tnum";
+}
+
+.fader input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.fader input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 6px;
+  height: 100vh;
+  background: var(--paper);
+}
+
+.fader input::-moz-range-thumb {
+  width: 6px;
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper);
+}
+
+/* ---------- Main part in a match ---------- */
+
+#main {
+  grid-area: main;
+  min-height: 0;
+  min-width: 0;
+}
+
+.match {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.vitals {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--rule);
+}
+
+.vitals > * {
+  flex: 1;
+  min-height: 3.9rem;
+  border-bottom: 2px solid var(--rule);
+}
+
+.vitals > :last-child {
+  border-bottom: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem var(--pad);
+}
+
+.row .label,
+.cells span {
+  font-size: max(0.95rem, 12px);
+  color: var(--soft);
+}
+
+.row .big {
+  font-size: 3.2rem;
+}
+
+.meter {
+  position: relative;
+  color: var(--paper);
+  background: linear-gradient(90deg, var(--field) var(--level), transparent var(--level));
+}
+
+.meter.health {
+  flex: 1.4;
+}
+
+.meter.health .big {
+  font-size: 4.4rem;
+}
+
+/* The words stand on the colour as long as there is enough of it, else beside it. */
+.meter .label {
+  color: inherit;
+  font-weight: 600;
+}
+
+.meter.full {
+  color: var(--ink);
+}
+
+.meter.full .big {
+  position: static;
+}
+
+.meter .big {
+  order: -1;
+}
+
+.meter .label {
+  margin-right: auto;
+}
+
+.meter.low {
+  --field: var(--bomb);
+}
+
+.meter.armor {
+  --field: var(--out);
+}
+
+.weapon img {
+  height: 2.7rem;
+  max-width: 9.5rem;
+  object-fit: contain;
+  object-position: left;
+}
+
+.weapon .label {
+  flex: 1;
+  min-width: 0;
+}
+
+.bag {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.bag img {
+  height: 1.8rem;
+}
+
+.cells {
+  display: flex;
+}
+
+.cells div {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.3rem 0 0.3rem var(--pad);
+}
+
+.cells div + div {
+  border-left: 1px solid var(--rule);
+  padding-left: 0.8rem;
+}
+
+.cells .big {
+  font-size: 2.3rem;
+  margin-bottom: 0.2rem;
+}
+
+.plan {
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: var(--ink);
+}
+
+.plan:active {
+  background: var(--ink);
+}
+
+.plan img,
+#overview img {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- Main part between matches ---------- */
+
+.pool {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.strips {
+  flex: 1;
+  min-height: 10rem;
+  display: flex;
+  gap: 2px;
+}
+
+.strip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0.8rem 0.7rem;
+  background: var(--raised) center / cover;
+  font-size: max(0.92rem, 12px);
+  font-weight: 600;
+}
+
+.strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 25%, #101214f0 72%);
+}
+
+.strip.new {
+  color: var(--soft);
+}
+
+.strip.new::before {
+  background: linear-gradient(#10121499, #101214f5 72%);
+}
+
+.strip > * {
+  position: relative;
+}
+
+.strip .big {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.strip .record {
+  font-size: 1.15rem;
+}
+
+.others {
+  padding: 0 var(--pad);
+  min-height: 2.6rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  color: var(--soft);
+  border-top: 2px solid var(--rule);
+}
+
+.others b {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.today {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  max-height: 10.4rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-top: 2px solid var(--rule);
+}
+
+.today div {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.2rem;
+  padding: 0 var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+
+.today .big {
+  min-width: 3.6rem;
+  font-size: 1.9rem;
+}
+
+.today .lost .big {
+  color: var(--bomb);
+}
+
+.today .won .big {
+  color: var(--ct);
+}
+
+.today small {
+  margin-left: auto;
+  font-size: max(0.95rem, 12px);
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 2rem var(--pad);
+  max-width: 34rem;
+  color: var(--soft);
+  line-height: 1.5;
+}
+
+/* ---------- Over everything ---------- */
+
+#overview,
+#moment,
+#pair {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+
+#overview.on {
+  display: flex;
+  gap: 1rem;
+  padding: 1.2rem;
+  background: var(--ink);
+}
+
+#moment {
+  overflow: hidden;
+  background: var(--field);
+  color: var(--ink);
+}
+
+#moment.on {
+  display: grid;
+  align-content: center;
+  padding: 2rem 5vw;
+  animation: wipe 0.45s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+#moment.leaving {
+  animation: wipe-out 0.35s cubic-bezier(0.7, 0, 0.8, 0.4) both;
+}
+
+#moment.loss {
+  --field: var(--out);
+}
+
+#moment.mvp {
+  top: 22%;
+  bottom: 22%;
+}
+
+#moment .picture {
+  position: absolute;
+  inset: 0;
+  background: center / cover;
+  filter: grayscale(1) contrast(1.3);
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+  animation: drift 8s ease-out both;
+}
+
+#moment .words {
+  position: relative;
+  animation: rise 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+#moment .big {
+  font-size: min(24vw, 42vh);
+}
+
+#moment p {
+  margin-top: 1.4rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+#moment p .big {
+  font-size: 4.5rem;
+  margin-right: 1rem;
+}
+
+.confetti {
+  position: absolute;
+  top: 0;
+  width: 0.9rem;
+  height: 0.9rem;
+  animation: fall linear both;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: translateY(-10vh);
+  }
+  to {
+    transform: translate(var(--drift), 110vh) rotate(var(--turn));
+  }
+}
+
+#note,
+#lost {
+  position: fixed;
+  left: 50%;
+  bottom: 6rem;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  padding: 0.9rem 1.4rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+#note.on,
+.offline #lost {
+  opacity: 1;
+}
+
+.pairing #lost {
+  display: none;
+}
+
+/* ---------- Connecting a tablet ---------- */
+
+.pairing #pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  background: var(--ground);
+  overflow-y: auto;
+}
+
+#pair .side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem;
+  background: var(--t);
+  color: var(--ink);
+}
+
+#pair .side .big {
+  font-size: min(6.4rem, 13vw);
+}
+
+#pair .side svg {
+  width: 5rem;
+  height: 5rem;
+  stroke: none;
+  fill: currentColor;
+}
+
+#pair .steps {
+  align-self: center;
+  padding: 2rem clamp(1.3rem, 5vw, 5rem);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+#pair h1 {
+  margin-bottom: 1rem;
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#pair ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+#pair li {
+  display: flex;
+  gap: 1.1rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--rule);
+  counter-increment: step;
+}
+
+#pair li::before {
+  content: counter(step);
+  min-width: 1.4rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--t);
+}
+
+#pair .action {
+  margin-top: 1.2rem;
+  padding: 0 1.5rem;
+}
+
+#pair .main {
+  background: var(--t);
+  color: var(--ink);
+}
+
+#code {
+  display: block;
+  width: 100%;
+  max-width: 19rem;
+  height: 5rem;
+  margin-top: 1.2rem;
+  padding: 0 0 0 0.3em;
+  border: 2px solid var(--soft);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 3.4rem;
+  letter-spacing: 0.22em;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+#problem {
+  min-height: 3rem;
+  margin-top: 0.7rem;
+  color: #ff8d7c;
+}
+
+/* ---------- Upright tablets ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    font-size: clamp(12.5px, min(2.05vw, 1.5vh), 30px);
+  }
+
+  #app {
+    grid-template: auto minmax(0, 1fr) minmax(0, auto) auto / minmax(0, 1fr);
+    grid-template-areas: "band" "main" "voice" "sound";
+  }
+
+  .score,
+  .status .big.clock {
+    font-size: 10.5rem;
+  }
+
+  .status .big {
+    font-size: 4.4rem;
+  }
+
+  .score {
+    gap: 1.5rem;
+  }
+
+  #voice {
+    max-height: 24.5rem;
+    border-right: 0;
+    border-top: 2px solid var(--rule);
+  }
+
+  #voice > p {
+    flex: none;
+  }
+
+  .people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+
+  .person:nth-child(odd) {
+    border-right: 2px solid var(--rule);
+  }
+
+  .pairing #pair {
+    grid-template: auto 1fr / 1fr;
+  }
+
+  #pair .side {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  #sound {
+    flex-wrap: wrap;
+  }
+
+  .channel,
+  .mic {
+    flex: 1 1 40%;
+    border-bottom: 2px solid var(--rule);
+  }
+
+  #sum {
+    flex-wrap: wrap;
+  }
+
+  .idle #sum {
+    row-gap: 0.8rem;
+  }
+
+  .facts .first .big {
+    font-size: 6.6rem;
+  }
+
+  .facts .big {
+    font-size: 3.2rem;
+  }
+
+  .facts {
+    gap: 0.6rem 1.6rem;
+  }
+
+  .form {
+    text-align: left;
+  }
+
+  .form div {
+    justify-content: flex-start;
+  }
+
+  .strip .big {
+    font-size: 1.75rem;
+  }
+
+  .strip {
+    padding: 0.7rem 0.5rem;
+  }
+}
+
+/* ---------- Small screens: phones and split view. One column that scrolls. ---------- */
+
+@media (max-aspect-ratio: 1/1) and (max-width: 590px), (max-height: 480px) {
+  :root {
+    font-size: 15px;
+  }
+
+  #app {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .score,
+  .status .big.clock {
+    font-size: min(7.4rem, 25vw);
+  }
+
+  .score {
+    gap: 1rem;
+  }
+
+  .status .big {
+    font-size: 2.9rem;
+  }
+
+  #sum {
+    gap: 0.8rem;
+  }
+
+  #where span {
+    display: none;
+  }
+
+  .match {
+    display: block;
+    height: auto;
+  }
+
+  .vitals {
+    border-right: 0;
+  }
+
+  .plan {
+    height: 20rem;
+  }
+
+  .pool,
+  #voice {
+    height: auto;
+    max-height: none;
+    border-right: 0;
+  }
+
+  .people {
+    display: block;
+    overflow: visible;
+  }
+
+  .person:nth-child(odd) {
+    border-right: 0;
+  }
+
+  .idle #sum {
+    display: block;
+  }
+
+  .facts {
+    flex-wrap: wrap;
+  }
+
+  .form {
+    margin-top: 1.2rem;
+    text-align: left;
+  }
+
+  .form div {
+    justify-content: flex-start;
+  }
+
+  #band .start {
+    width: 100%;
+    margin-top: 1.2rem;
+  }
+
+  .strips {
+    flex-direction: column;
+  }
+
+  .strip {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    min-height: 4rem;
+    padding: 0 var(--pad);
+  }
+
+  .strip .big {
+    flex: 1;
+  }
+
+  .strip::before,
+  .strip.new::before {
+    background: linear-gradient(90deg, #101214f0 30%, #101214a0);
+  }
+
+  .today {
+    max-height: none;
+  }
+
+  #sound {
+    flex-wrap: wrap;
+  }
+
+  .channel,
+  .mic {
+    flex: 1 1 100%;
+    border-bottom: 2px solid var(--rule);
+  }
+
+  .pairing #pair {
+    display: block;
+  }
+
+  #pair .side {
+    padding: 1.3rem;
+  }
+
+  #pair .side svg {
+    display: none;
+  }
+}
+
+/* A phone on its side has the width for two columns. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .match {
+    display: grid;
+  }
+
+  .plan {
+    height: 100%;
+  }
+
+  .channel,
+  .mic {
+    flex: 1 1 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .bomb {
+    --field: var(--bomb);
+  }
+
+  .confetti {
+    display: none;
+  }
+}
