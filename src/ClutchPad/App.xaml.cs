@@ -50,6 +50,12 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (Updater.FinishUpdate(e.Args)) // the helper step of an update: it has started the new version
+        {
+            Shutdown();
+            return;
+        }
+
         _wake = new EventWaitHandle(false, EventResetMode.AutoReset, WakeName, out bool first);
         if (!first)
         {

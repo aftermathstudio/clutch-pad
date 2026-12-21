@@ -25,6 +25,11 @@ public static class Program
             return 0;
         }
 
+        if (Updater.FinishUpdate(args)) // the helper step of an update: it has started the new version
+        {
+            return 0;
+        }
+
         int port = PortFromEnvironment();
         string setup = $"http://127.0.0.1:{port}/setup";
         if (await AlreadyRunning(port, args.Contains("--quit")))

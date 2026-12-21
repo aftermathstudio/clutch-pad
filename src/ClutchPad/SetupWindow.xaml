@@ -65,6 +65,22 @@
                 </Button>
             </StackPanel>
 
+            <!-- Shows only when a new version is out. Installing waits until you choose it. -->
+            <Border x:Name="UpdateBar" DockPanel.Dock="Top" Background="{StaticResource Wait}" Margin="32,0,32,16"
+                    Padding="18,12" TextElement.Foreground="{StaticResource Dark}" Visibility="Collapsed">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="UpdateNotes" Style="{StaticResource Solid}" Content="What's new" Margin="0,0,8,0"
+                                Click="OnUpdateNotes" />
+                        <Button x:Name="UpdateButton" Style="{StaticResource Solid}" Content="Update now" Click="OnUpdate" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock x:Name="UpdateText" FontWeight="Bold" />
+                        <TextBlock x:Name="UpdateMore" Text="Takes a few seconds. Clutch Pad starts again by itself; your tablet reconnects." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                 <StackPanel>
                     <StackPanel Margin="32,0,32,22">
@@ -169,8 +185,10 @@
                             <CheckBox x:Name="AutostartBox" Margin="0,0,0,12" Content="Start with Windows" Click="OnAutostart" />
                             <CheckBox x:Name="ProBox" Margin="0,0,0,12" Checked="OnProTheme" Unchecked="OnProTheme"
                                       Content="PRO THEME on the tablet: the scoreboard look" />
-                            <CheckBox x:Name="DemoBox" Click="OnDemo"
+                            <CheckBox x:Name="DemoBox" Margin="0,0,0,12" Click="OnDemo"
                                       Content="Show a demo match on the tablet (invented, nothing is saved)" />
+                            <CheckBox x:Name="UpdatesBox" Click="OnCheckUpdates"
+                                      Content="Tell me when a new version is out (asks GitHub twice a day)" />
                             <DockPanel Margin="0,20,0,0">
                                 <Button DockPanel.Dock="Right" Content="Log folder" HorizontalAlignment="Right" Click="OnLogs" />
                                 <TextBlock x:Name="AboutText" Style="{StaticResource About}" VerticalAlignment="Center" Margin="0" />

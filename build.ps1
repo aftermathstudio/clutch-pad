@@ -26,4 +26,19 @@ if ($LASTEXITCODE) { exit 1 }
 $hash = (Get-FileHash "$dist\ClutchPad-linux-x64.tar.gz" -Algorithm SHA256).Hash.ToLower()
 "$hash  ClutchPad-linux-x64.tar.gz" | Out-File "$dist\ClutchPad-linux-x64.tar.gz.sha256" -Encoding ascii
 
+# The Linux program on its own, for the update inside the app.
+Copy-Item "$stage\clutch-pad" "$dist\clutch-pad-linux-x64"
+
+# Signatures: the app installs an update only when its signature fits the public key in Updater.cs. The private
+# key stays on the computer that makes releases; without it the build still works, but makes no update files.
+$key = "$env:USERPROFILE\.config\clutch-pad-signing\release-key.pem"
+if (Test-Path $key) {
+    foreach ($file in "ClutchPad.exe", "clutch-pad-linux-x64") {
+        dotnet run --project "$PSScriptRoot\tools\Pack" -- sign "$dist\$file" $key
+        if ($LASTEXITCODE) { exit 1 }
+    }
+} else {
+    Write-Warning "No release key, so no .sig files: in-app updates will not accept this build."
+}
+
 Write-Host "Done: dist\ClutchPad.exe and dist\ClutchPad-linux-x64.tar.gz"

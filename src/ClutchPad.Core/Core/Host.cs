@@ -23,6 +23,7 @@ public sealed class Host(IMixer mixer) : IDisposable
     public DiscordVoice Voice { get; } = new();
     public ConsoleLog Console { get; } = new();
     public SteamInfo Steam { get; } = new();
+    public Updater Updates { get; } = new();
     public MatchTracker Match { get; private set; } = null!;
     public Pairing Pairing { get; private set; } = null!;
     public PadServer Server { get; private set; } = null!;
@@ -91,6 +92,7 @@ public sealed class Host(IMixer mixer) : IDisposable
         _ = Task.Run(WatchGame);
         _ = Task.Run(FollowConsole);
         _ = Task.Run(FollowSteam);
+        _ = Task.Run(FollowReleases);
         _ = Task.Run(PrepareGame);
     }
 
@@ -114,6 +116,13 @@ public sealed class Host(IMixer mixer) : IDisposable
             ServerProblem = $"Another program on this computer uses port {Server.Port}.";
             AppData.Log("Server: " + e.Message);
         }
+    }
+
+    public async Task SetCheckUpdates(bool on)
+    {
+        AppData.Settings.CheckUpdates = on;
+        AppData.Save();
+        await Updates.Check();
     }
 
     public void SetProTheme(bool on)
@@ -162,6 +171,24 @@ public sealed class Host(IMixer mixer) : IDisposable
             await Steam.Poll(GameFolder);
         }
         while (await timer.WaitForNextTickAsync(_stop.Token));
+    }
+
+    /// <summary>New versions: half a minute after the start, then twice a day.</summary>
+    private async Task FollowReleases()
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), _stop.Token);
+            using var timer = new PeriodicTimer(TimeSpan.FromHours(12));
+            do
+            {
+                await Updates.Check();
+            }
+            while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     /// <summary>The picture of a finished match, drawn away from the game's feed.</summary>

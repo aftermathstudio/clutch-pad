@@ -118,6 +118,10 @@ Clutch Pad runs in the background. Open the setup page again from the apps menu,
 
 You can also [build it yourself](#build-it-yourself).
 
+### Updates
+
+From 1.5.2 on, Clutch Pad tells you in its window (on Linux, on the setup page) when a new version is out. Choose **Update now**: it downloads the new version, checks that it was signed with the project's release key, puts it in place of the old one and starts again, in a few seconds. Nothing installs without your click, and a download that does not match the signature is never installed. To stop the check, untick **Tell me when a new version is out**.
+
 ## Connect your tablet
 
 <img src="docs/screens/window.png" width="420" align="right" alt="The Clutch Pad window with a QR code">
@@ -207,7 +211,7 @@ Leagues and platforms other than Valve's own matchmaking have their own rules. C
 
 ## Privacy
 
-- No account, no tracking and no server of ours. Clutch Pad asks Steam's public news feed for the newest CS2 headline every few hours, which sends nothing about you, and talks to Discord only if you set that up.
+- No account, no tracking and no server of ours. Clutch Pad asks Steam's public news feed for the newest CS2 headline every few hours, and GitHub twice a day whether a new version of Clutch Pad is out (you can turn that off). Neither sends anything about you. It talks to Discord only if you set that up.
 - Only tablets that you paired get in, and only from your own network. The link between PC and tablet is not encrypted, so use it at home and not on public Wi-Fi.
 - Settings, matches and pictures are in the data folder: `%APPDATA%\ClutchPad` on Windows, `~/.config/ClutchPad` on Linux. The pictures of your matches are also in `Pictures\Clutch Pad`.
 - The map pictures are copied from your own installed game. They belong to Valve and are not part of this project.

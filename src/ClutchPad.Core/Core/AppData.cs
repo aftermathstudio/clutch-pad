@@ -34,6 +34,9 @@ public sealed class Settings
 
     /// <summary>The newer, scoreboard look on the tablet instead of the classic one.</summary>
     public bool ProTheme { get; set; }
+
+    /// <summary>Ask GitHub twice a day whether a new version is out. Installing always waits for you.</summary>
+    public bool CheckUpdates { get; set; } = true;
 }
 
 /// <summary>The data folder, the settings and the log.</summary>

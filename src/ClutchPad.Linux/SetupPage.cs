@@ -104,6 +104,13 @@ public sealed class SetupPage(Host host, Action quit)
                 autostart = Autostart.Enabled,
                 pro = AppData.Settings.ProTheme,
                 demo = host.DemoRunning,
+                updates = AppData.Settings.CheckUpdates,
+            },
+            update = new
+            {
+                available = host.Updates.Available,
+                progress = host.Updates.Progress,
+                problem = host.Updates.Problem,
             },
             coffee = Support.Page,
             cards = Directory.Exists(MatchCard.PicturesPath) ? MatchCard.PicturesPath : MatchCard.FolderPath,
@@ -157,6 +164,19 @@ public sealed class SetupPage(Host host, Action quit)
             case "demo":
                 host.DemoRunning = On();
                 break;
+            case "updates":
+                await host.SetCheckUpdates(On());
+                break;
+            case "update":
+                if (await host.Updates.Install("--tray"))
+                {
+                    await context.Response.WriteAsJsonAsync(new { problem, started = true });
+                    quit();
+                    return;
+                }
+
+                problem = host.Updates.Problem;
+                break;
             case "discord":
                 problem = await host.Voice.Connect(Text("id")?.Trim() ?? "", Text("secret")?.Trim() ?? "");
                 break;
@@ -170,6 +190,7 @@ public sealed class SetupPage(Host host, Action quit)
                     "data" => AppData.Folder,
                     "discord" => DiscordVoice.DeveloperPage,
                     "coffee" => Support.Page,
+                    "notes" when host.Updates.Available is { } version => $"{Updater.ReleasesPage}/tag/v{version}",
                     _ => null,
                 };
                 if (target != null)

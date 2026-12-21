@@ -30,6 +30,7 @@ public partial class SetupWindow : Window
         AutostartBox.IsChecked = Autostart.Enabled;
         DemoBox.IsChecked = _app.DemoRunning;
         ProBox.IsChecked = AppData.Settings.ProTheme;
+        UpdatesBox.IsChecked = AppData.Settings.CheckUpdates;
         RedirectText.Text = DiscordVoice.RedirectAddress;
         AboutText.Text = $"Clutch Pad {GetType().Assembly.GetName().Version?.ToString(3)}. Free and open source.";
 
@@ -70,6 +71,7 @@ public partial class SetupWindow : Window
         RefreshTablet();
         RefreshGame();
         RefreshDiscord();
+        RefreshUpdate();
     }
 
     private Brush Color(string name) => (Brush)FindResource(name);
@@ -271,6 +273,47 @@ public partial class SetupWindow : Window
     private void OnDiscordForget(object sender, RoutedEventArgs e)
     {
         _app.Voice.Forget();
+        Refresh();
+    }
+
+    // ---------- New version ----------
+
+    private void RefreshUpdate()
+    {
+        var updates = _app.Host.Updates;
+        UpdateBar.Visibility = If(updates.Available != null);
+        if (updates.Available == null)
+        {
+            return;
+        }
+
+        bool working = updates.Progress != null;
+        UpdateText.Text = working
+            ? $"Downloading version {updates.Available}: {updates.Progress:0%}"
+            : $"Version {updates.Available} is out. You have {Host.Version}.";
+        UpdateMore.Text = updates.Problem
+            ?? "Takes a few seconds. Clutch Pad starts again by itself; your tablet reconnects.";
+        UpdateButton.IsEnabled = !working;
+    }
+
+    private async void OnUpdate(object sender, RoutedEventArgs e)
+    {
+        UpdateButton.IsEnabled = false;
+        if (await _app.Host.Updates.Install())
+        {
+            Application.Current.Shutdown();
+            return;
+        }
+
+        Refresh();
+    }
+
+    private void OnUpdateNotes(object sender, RoutedEventArgs e) =>
+        Shell.Open($"{Updater.ReleasesPage}/tag/v{_app.Host.Updates.Available}");
+
+    private async void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        await _app.Host.SetCheckUpdates(UpdatesBox.IsChecked == true);
         Refresh();
     }
 

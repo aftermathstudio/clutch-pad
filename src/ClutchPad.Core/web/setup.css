@@ -336,3 +336,28 @@ footer {
     padding: 18px 22px;
   }
 }
+
+/* A new version is out: the same amber as the side that waits for you. */
+#update {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 8px;
+  padding: 14px 18px;
+  background: var(--amber);
+  color: var(--ink);
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#update p {
+  margin: 0;
+}
+
+#update .row {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
