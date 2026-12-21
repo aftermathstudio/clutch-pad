@@ -4,7 +4,7 @@
 Free and open source. No account, no subscription, and nothing about you leaves your home network.</p>
 
 <p align="center">
-<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe"><img src="https://img.shields.io/badge/Download_for_Windows-ClutchPad.exe-f0b03a?style=for-the-badge&amp;logo=windows&amp;logoColor=white&amp;labelColor=12161c" alt="Download ClutchPad.exe for Windows" height="44"></a>
+<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe"><img src="docs/download.png" width="380" alt="Download Clutch Pad for Windows"></a>
 </p>
 
 <p align="center">
