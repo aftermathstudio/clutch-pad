@@ -3,7 +3,18 @@
 <p align="center"><b>Turn a spare tablet into a live Counter-Strike 2 and Discord panel.</b><br>
 Free and open source. No account, no subscription, and nothing about you leaves your home network.</p>
 
-<p align="center"><a href="https://buymeacoffee.com/aftermathstudio"><img src="https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee"></a></p>
+<p align="center">
+<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe"><img src="https://img.shields.io/badge/Download_for_Windows-ClutchPad.exe-f0b03a?style=for-the-badge&amp;logo=windows&amp;logoColor=white&amp;labelColor=12161c" alt="Download ClutchPad.exe for Windows" height="44"></a>
+</p>
+
+<p align="center">
+<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest"><img src="https://img.shields.io/github/v/release/aftermathstudio/clutch-pad?style=flat-square&amp;label=version&amp;color=f0b03a&amp;labelColor=12161c" alt="Latest version"></a>
+<a href="https://github.com/aftermathstudio/clutch-pad/releases"><img src="https://img.shields.io/github/downloads/aftermathstudio/clutch-pad/total?style=flat-square&amp;color=4a90d9&amp;labelColor=12161c" alt="Downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fb950?style=flat-square&amp;labelColor=12161c" alt="MIT license"></a>
+<a href="https://buymeacoffee.com/aftermathstudio"><img src="https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?style=flat-square&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
+<p align="center"><a href="#install">Install</a> &nbsp;·&nbsp; <a href="#connect-your-tablet">Connect your tablet</a> &nbsp;·&nbsp; <a href="#what-it-does">Features</a> &nbsp;·&nbsp; <a href="#fair-play">Fair play</a> &nbsp;·&nbsp; <a href="#if-something-does-not-work">Help</a> &nbsp;·&nbsp; <a href="#support">Support</a></p>
 
 <p align="center">Windows 10 and 11 &nbsp;·&nbsp; iPad and Android tablets &nbsp;·&nbsp; two looks, one switch</p>
 
@@ -81,7 +92,7 @@ The names and numbers in these pictures are invented. They come from the demo th
 
 You need Windows 10 or 11 (64-bit), CS2 from Steam, and a tablet on the same network as the PC.
 
-1. Download **ClutchPad.exe** from the **Releases** page of this project and put it in a folder where it can stay, for example `Documents\Clutch Pad`.
+1. [Download **ClutchPad.exe**](https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe) (or pick a version on the [Releases](https://github.com/aftermathstudio/clutch-pad/releases) page) and put it in a folder where it can stay, for example `Documents\Clutch Pad`.
 2. Open it. There is no installer.
 
 Windows may say "Windows protected your PC", because the file is not signed with a paid certificate. Choose **More info**, then **Run anyway**. To be sure that your download is the original, compare it with the SHA-256 in the release:
@@ -220,6 +231,8 @@ Clutch Pad is free, with no ads, no account and no tracking, and it stays that w
 After your first finished match, the tablet asks once in a small card. It asks one more time after 25 matches, and never again after you choose **Buy me a coffee**. It never shows during a match. The **Buy me a coffee** button in the Clutch Pad window is always there.
 
 <img src="docs/screens/support.jpg" width="560" alt="The small card on the tablet that asks for a coffee">
+
+Clutch Pad is one of the free, open-source projects of [aftermath studio](https://github.com/aftermathstudio). Star the repository to follow new versions.
 
 ## License
 
