@@ -78,6 +78,7 @@ public sealed class Host(IMixer mixer) : IDisposable
         Match.MatchSaved += matches => AppData.Write(MatchesFile, matches);
         Match.MatchFinished += m => MakeCard(Match, m, toPictures: true);
         Console.MatchFound += () => Match.ReportMatchFound();
+        Console.MatchAccepted += () => Match.ReportMatchAccepted();
         Console.DamageReported += given => Match.ReportDamage(given);
         Pairing = new Pairing(AppData.Read<List<string>>(DevicesFile) ?? []);
         Pairing.DevicesChanged += devices => AppData.Write(DevicesFile, devices);

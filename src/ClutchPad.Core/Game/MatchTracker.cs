@@ -68,6 +68,22 @@ public sealed class MatchTracker
         Changed?.Invoke();
     }
 
+    /// <summary>Everyone accepted the found match: the alert on the tablet ends.</summary>
+    public void ReportMatchAccepted()
+    {
+        lock (_gate)
+        {
+            if (_matchFound == null)
+            {
+                return;
+            }
+
+            _matchFound = null;
+        }
+
+        Changed?.Invoke();
+    }
+
     /// <summary>The damage you did this round, per player hit, as CS2 writes it in its console log.</summary>
     public void ReportDamage(IReadOnlyDictionary<string, int> given)
     {

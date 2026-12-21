@@ -149,6 +149,10 @@ public class MatchTrackerTests
         tracker.ReportMatchFound();
         _now = _now.AddSeconds(25);
         Assert.Null(View(tracker)["matchFound"]);
+        tracker.ReportMatchFound();
+        _now = _now.AddSeconds(8);
+        tracker.ReportMatchAccepted(); // everyone accepted: the map vote shows no alert
+        Assert.Null(View(tracker)["matchFound"]);
     }
 
     [Fact]

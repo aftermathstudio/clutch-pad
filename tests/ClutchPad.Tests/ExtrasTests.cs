@@ -65,6 +65,29 @@ public class ExtrasTests
         Assert.Equal(27, report["Bot B"]);
     }
 
+    /// <summary>The lines of a real Premier match (2026-12-21), shortened: found, everyone accepted, map vote, loading.</summary>
+    [Fact]
+    public void Shows_match_found_once_and_ends_it_when_everyone_accepted()
+    {
+        var log = new ConsoleLog();
+        var events = new List<string>();
+        log.MatchFound += () => events.Add("found");
+        log.MatchAccepted += () => events.Add("accepted");
+        log.Take("""
+            12/21 10:52:19 [Client] CheckServerReservation: 1 @ =[A:1:1046790146:53167] (1 conn)
+            12/21 10:52:20 [Client] Server is awaiting players =[A:1:1046790146:53167] [1] v14202 t1029604036 (1, 10): 7 player(s) pending
+            12/21 10:52:20 [Client] Server confirmed all players =[A:1:1046790146:53167] [1] v14202 t1029604036 (1, 10)
+            12/21 10:52:26 [Client] Server is awaiting players =[A:1:1046790146:53167] [2] v14202 t4104987538 (2, 10): 1 player(s) pending
+            12/21 10:52:29 [Client] Server confirmed all players =[A:1:1046790146:53167] [2] v14202 t4104987538 (2, 10)
+            12/21 10:52:30 [Client] Server confirmed all players =[A:1:1046790146:53167] [2] v14202 t248654904 (2, 10)
+            12/21 10:53:26 [Client] Server confirmed all players =[A:1:1046790146:53167] [3] v14202 t3771859238 (3, 10)
+            12/21 10:53:26 ChangeGameUIState: CSGO_GAME_UI_STATE_MAINMENU -> CSGO_GAME_UI_STATE_LOADINGSCREEN
+            12/21 10:53:32 ChangeGameUIState: CSGO_GAME_UI_STATE_LOADINGSCREEN -> CSGO_GAME_UI_STATE_INGAME
+
+            """.Replace("\r\n", "\n"));
+        Assert.Equal(["found", "accepted", "accepted", "accepted", "accepted"], events);
+    }
+
     [Fact]
     public void Reads_the_update_of_steam()
     {

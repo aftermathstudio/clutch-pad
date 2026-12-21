@@ -16,8 +16,11 @@ public sealed partial class ConsoleLog
     private string? _path;
     private long _position = -1;
 
-    /// <summary>CS2 has found a match.</summary>
+    /// <summary>CS2 has found a match and shows the button to accept it.</summary>
     public event Action? MatchFound;
+
+    /// <summary>Everyone accepted the match (the map vote or the loading screen comes next), so the alert can go.</summary>
+    public event Action? MatchAccepted;
 
     /// <summary>A damage report: damage done to each player hit, in the round just reported.</summary>
     public event Action<IReadOnlyDictionary<string, int>>? DamageReported;
@@ -93,9 +96,23 @@ public sealed partial class ConsoleLog
         foreach (string raw in all[..end].Split('\n'))
         {
             string line = Timestamp().Replace(raw.TrimEnd('\r'), "");
-            if (line.Contains("Server confirmed all players", StringComparison.Ordinal))
+            // CS2 confirms the reserved server in stages: [1] when the match is found and the accept button shows,
+            // [2] when everyone has accepted, [3] after the map vote of Premier, right before the loading screen.
+            if (Confirmed().Match(line) is { Success: true } confirmed)
             {
-                MatchFound?.Invoke();
+                if (confirmed.Groups[1].Value is "" or "1")
+                {
+                    MatchFound?.Invoke();
+                }
+                else
+                {
+                    MatchAccepted?.Invoke();
+                }
+            }
+            else if (line.StartsWith("ChangeGameUIState:", StringComparison.Ordinal)
+                     && line.EndsWith("-> CSGO_GAME_UI_STATE_LOADINGSCREEN", StringComparison.Ordinal))
+            {
+                MatchAccepted?.Invoke();
             }
             else if (DamageGiven().Match(line) is { Success: true } hit)
             {
@@ -115,6 +132,9 @@ public sealed partial class ConsoleLog
             DamageReported?.Invoke(given);
         }
     }
+
+    [GeneratedRegex(@"Server confirmed all players(?:\s+\S+\s+\[(\d+)\])?")]
+    private static partial Regex Confirmed();
 
     [GeneratedRegex(@"^\d\d/\d\d \d\d:\d\d:\d\d\s+")]
     private static partial Regex Timestamp();
