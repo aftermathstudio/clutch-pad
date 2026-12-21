@@ -28,6 +28,8 @@ public partial class App : Application
 
     public GameArt Art { get; } = new(AppData.ArtFolder);
     public DiscordVoice Voice { get; } = new();
+    public ConsoleLog Console { get; } = new();
+    public SteamInfo Steam { get; } = new();
     public MatchTracker Match { get; private set; } = null!;
     public Pairing Pairing { get; private set; } = null!;
     public PadServer Server { get; private set; } = null!;
@@ -58,6 +60,11 @@ public partial class App : Application
 
             var ended = _demo;
             _demo = value ? new Demo(Art, Season) : null;
+            if (_demo != null)
+            {
+                _demo.Sources.Match.MatchFinished += m => MakeCard(_demo.Sources.Match, m, toPictures: false);
+            }
+
             Server.Sources = _demo?.Sources ?? RealSources;
             ended?.Dispose();
         }
@@ -82,9 +89,12 @@ public partial class App : Application
 
         Match = new MatchTracker(AppData.Read<List<SavedMatch>>(MatchesFile) ?? [], Art);
         Match.MatchSaved += matches => AppData.Write(MatchesFile, matches);
+        Match.MatchFinished += m => MakeCard(Match, m, toPictures: true);
+        Console.MatchFound += () => Match.ReportMatchFound();
+        Console.DamageReported += given => Match.ReportDamage(given);
         Pairing = new Pairing(AppData.Read<List<string>>(DevicesFile) ?? []);
         Pairing.DevicesChanged += devices => AppData.Write(DevicesFile, devices);
-        Server = new PadServer(Art, Pairing, Match, RealSources) { ProTheme = AppData.Settings.ProTheme };
+        Server = new PadServer(Art, Pairing, Match, RealSources, Steam) { ProTheme = AppData.Settings.ProTheme };
 
         AddTrayIcon();
         _ = Task.Run(WaitForSecondStart);
@@ -97,6 +107,8 @@ public partial class App : Application
         }
 
         _ = Task.Run(WatchGame);
+        _ = Task.Run(FollowConsole);
+        _ = Task.Run(FollowSteam);
         _ = Task.Run(PrepareGame);
     }
 
@@ -200,6 +212,49 @@ public partial class App : Application
         while (await timer.WaitForNextTickAsync(_stop.Token));
     }
 
+    /// <summary>The console log of the game, twice a second while it runs.</summary>
+    private async Task FollowConsole()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
+        while (await timer.WaitForNextTickAsync(_stop.Token))
+        {
+            bool running = Match.GameRunning;
+            if (running || Console.Active)
+            {
+                Console.Poll(GameFolder, running);
+            }
+        }
+    }
+
+    private async Task FollowSteam()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        do
+        {
+            await Steam.Poll(GameFolder);
+        }
+        while (await timer.WaitForNextTickAsync(_stop.Token));
+    }
+
+    /// <summary>The picture of a finished match, drawn on the window's thread.</summary>
+    private void MakeCard(MatchTracker tracker, SavedMatch match, bool toPictures)
+    {
+        Dispatcher.InvokeAsync(() =>
+        {
+            try
+            {
+                int onMap = tracker.CountOn(match.MapId);
+                string card = MatchCard.Save(match, Art.Find("map", match.MapId), onMap, toPictures);
+                tracker.SetCard(match.At, card);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException
+                                          or NotSupportedException)
+            {
+                AppData.Log("Match card: " + e.Message);
+            }
+        });
+    }
+
     private void PrepareGame()
     {
         if (!Monitor.TryEnter(_preparing))
@@ -219,6 +274,7 @@ public partial class App : Application
                 GameFolder, Server.Port, AppData.Settings.GameToken, out bool changed);
             GameNeedsRestart |= changed && GameFiles.IsRunning();
             Season = AppData.Settings.PremierMaps ?? PremierMaps.Read(GameFolder);
+            SteamInfo.NoteSeason(Season);
             Match.SetPremierMaps(Season);
             _demo?.SetPremierMaps(Season);
             AppData.Log("Premier maps: " + (Season.Count > 0 ? string.Join(", ", Season) : "not found"));

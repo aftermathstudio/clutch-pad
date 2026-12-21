@@ -118,6 +118,73 @@ public class MatchTrackerTests
         View(tracker);
     }
 
+    [Fact]
+    public void Adds_up_damage_and_keeps_the_best_round()
+    {
+        var tracker = Tracker();
+        SavedMatch? finished = null;
+        tracker.MatchFinished += m => finished = m;
+        tracker.Feed(Message(ct: 0, t: 0, roundKills: 3));
+        tracker.ReportDamage(new Dictionary<string, int> { ["A"] = 120, ["B"] = 40 }); // 100 at most per player
+        tracker.ReportDamage(new Dictionary<string, int> { ["A"] = 120, ["B"] = 60 }); // printed again: replaces
+        tracker.Feed(Message(ct: 1, t: 0));
+        tracker.ReportDamage(new Dictionary<string, int> { ["C"] = 40 });
+        var live = View(tracker)["live"]!;
+        Assert.Equal(200, (int)live["damage"]!);
+        Assert.Equal("100", (string)live["adr"]!); // 200 damage in two rounds
+        Assert.Equal(3, (int)live["bestRound"]!);
+        tracker.Feed(Message(ct: 13, t: 0, phase: "gameover"));
+        Assert.Equal((200, 13, 3), (finished!.Damage, finished.Rounds, finished.BestRound));
+    }
+
+    [Fact]
+    public void A_found_match_is_shown_until_it_loads()
+    {
+        var tracker = Tracker();
+        tracker.ReportMatchFound();
+        _now = _now.AddSeconds(5);
+        Assert.Equal(15, (double)View(tracker)["matchFound"]!);
+        tracker.Feed(Message());
+        Assert.Null(View(tracker)["matchFound"]);
+        tracker.ReportMatchFound();
+        _now = _now.AddSeconds(25);
+        Assert.Null(View(tracker)["matchFound"]);
+    }
+
+    [Fact]
+    public void Shows_all_players_only_when_the_game_sends_them()
+    {
+        var tracker = Tracker();
+        tracker.Feed(Message());
+        Assert.Null(View(tracker)["live"]!["broadcast"]);
+        var watching = Message(ct: 5, t: 3);
+        watching["allplayers"] = new JsonObject
+        {
+            ["7"] = new JsonObject
+            {
+                ["name"] = "s1mple", ["team"] = "T", ["observer_slot"] = 1, ["position"] = "100.0, 200.0, 5.0",
+                ["state"] = new JsonObject { ["health"] = 80, ["money"] = 3200 },
+                ["match_stats"] = new JsonObject { ["kills"] = 9, ["assists"] = 1, ["deaths"] = 4 },
+            },
+        };
+        tracker.Feed(watching);
+        var teams = View(tracker)["live"]!["broadcast"]!["teams"]!;
+        var player = teams[1]!["players"]![0]!;
+        Assert.Equal("s1mple", (string)player["name"]!);
+        Assert.Equal(3200, (int)player["money"]!);
+        Assert.Equal(3, (int)teams[1]!["score"]!);
+    }
+
+    [Fact]
+    public void Shows_flash_and_skin_of_the_player()
+    {
+        var tracker = Tracker();
+        var message = Message();
+        message["player"]!["state"]!["flashed"] = 255;
+        tracker.Feed(message);
+        Assert.Equal(1.0, (double)View(tracker)["live"]!["effects"]!["flashed"]!);
+    }
+
     private static JsonNode View(MatchTracker tracker) =>
         JsonSerializer.SerializeToNode(tracker.View(), new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
 
@@ -161,5 +228,7 @@ public class MatchTrackerTests
     private sealed class NoArt : IGameArt
     {
         public string? Find(string kind, string name) => null;
+
+        public MapInfo Info { get; } = new();
     }
 }

@@ -89,6 +89,13 @@ function receive(message) {
     state.game = message.game;
     drawGame();
     drawAsk(message.game);
+    drawExtras(message.game);
+  }
+  if (message.steam) {
+    state.steam = message.steam;
+    if (state.game) {
+      drawGame();
+    }
   }
   if (message.voice) {
     state.voice = message.voice;
@@ -389,7 +396,10 @@ function drawRounds(live) {
 function drawMatch(game) {
   const live = game.live;
   const here = game.here ? `, ${game.here.wins} won and ${game.here.losses} lost here` : "";
-  show($("#where"), `${big(text(live.map))}<span class="cut">${text(live.mode)}${here}</span>`);
+  const notes = live.situation?.length
+    ? `<span class="notes">${live.situation.map((n) => `<i>${text(n)}</i>`).join("")}</span>`
+    : "";
+  show($("#where"), `${big(text(live.map))}<span class="cut">${text(live.mode)}${here}</span>${notes}`);
 
   const side = live.team ? `You are ${live.team}` : "";
   let status = `${big(text(live.status))}${side}`;
@@ -406,18 +416,25 @@ function drawMatch(game) {
   drawRoundClock();
   show($("#rounds"), drawRounds(live));
 
+  if (live.broadcast) {
+    show($("#main"), drawBroadcast(game));
+    return;
+  }
   const map = fromAbove(game);
+  const advice = live.advice
+    ? `<div class="advice"><b>${text(live.advice.title)}</b><span class="cut">${text(live.advice.detail)}</span></div>`
+    : `<div class="bag">${live.bag.map((id) => `<img src="${art("weapon", id)}" alt="">`).join("")}</div>`;
   show(
     $("#main"),
     `<div class="match"><div class="vitals">
        ${drawHealth(live)}
        ${drawMeter("armor", live.helmet ? "Armor and helmet" : "Armor", live.armor)}
        ${drawWeapon(live)}
-       <div class="row"><span class="label">Money</span>${big(`$${live.money.toLocaleString("en-US")}`)}
-         <div class="bag">${live.bag.map((id) => `<img src="${art("weapon", id)}" alt="">`).join("")}</div></div>
+       <div class="row money"><span class="label">Money</span>${big(`$${live.money.toLocaleString("en-US")}`)}
+         ${advice}</div>
        <div class="cells">
          ${drawCell("Kills", live.kills)}${drawCell("Assists", live.assists)}${drawCell("Deaths", live.deaths)}
-         ${drawCell("Headshots", live.headshots ?? "–")}${drawCell("MVP", live.mvps)}
+         ${live.adr ? drawCell("ADR", live.adr) : drawCell("Headshots", live.headshots ?? "–")}${drawCell("MVP", live.mvps)}
        </div>
      </div>
      ${map ? `<button class="plan" data-overview aria-label="Show the map large">${map}</button>` : ""}</div>`,
@@ -446,7 +463,8 @@ function drawWeapon(live) {
   const weapon = live.weapon;
   const image = weapon?.id ? `<img src="${art("weapon", weapon.id)}" alt="">` : "";
   const ammo = weapon?.clip == null ? "" : big(`${weapon.clip}/${weapon.reserve}`);
-  return `<div class="row weapon">${image}<span class="label cut">${text(weapon?.name ?? "No weapon")}</span>${ammo}</div>`;
+  const skin = weapon?.skin ? ` <em>${text(weapon.skin)}</em>` : "";
+  return `<div class="row weapon">${image}<span class="label cut">${text(weapon?.name ?? "No weapon")}${skin}</span>${ammo}</div>`;
 }
 
 function drawRoundClock() {
@@ -478,10 +496,12 @@ function drawIdle(game) {
   const hint = `<p class="empty">Your win rate, kills per death and maps fill in after your first Competitive, Premier or
     Wingman match.</p>`;
   const others = other.map((m) => `<span><b>${text(m.name)}</b> ${m.wins}–${m.losses}</span>`).join("");
+  const trainer = game.callouts?.length ? `<button class="action" data-trainer>Learn callouts</button>` : "";
   show(
     $("#main"),
     `<div class="pool">
-      <div class="title"><h2>${premier.length ? "Premier maps this season" : "Your maps"}</h2></div>
+      ${drawSteam()}
+      <div class="title"><h2>${premier.length ? "Premier maps this season" : "Your maps"}</h2>${trainer}</div>
       ${all ? "" : hint}
       <div class="strips">${first.map(drawStrip).join("")}</div>
       ${premier.length && other.length ? `<div class="others"><span>Other maps</span>${others}</div>` : ""}
@@ -500,7 +520,7 @@ function drawFacts(all, start) {
       ${fact(`${all.winRate}%`, `won of ${count(all.count, "match").replace("matchs", "matches")}`, "first")}
       ${fact(all.killsPerDeath, "kills per death")}
       ${fact(all.headshots ?? "–", "headshots")}
-      ${fact(all.killsPerMatch, "kills a match")}
+      ${all.adr ? fact(all.adr, "damage a round") : fact(all.killsPerMatch, "kills a match")}
     </div>
     ${
       start ||
@@ -511,17 +531,18 @@ function drawFacts(all, start) {
 
 function drawStrip(map) {
   const record = map.played
-    ? `<span class="record">${map.wins}–${map.losses}</span><span>${map.killsPerDeath} K/D</span>`
+    ? `<span class="record">${map.wins}–${map.losses}</span><span>${map.killsPerDeath} K/D${map.adr ? `, ${map.adr} ADR` : ""}</span>`
     : `<span>Not played</span>`;
   return `<div class="strip ${map.played ? "" : "new"}" ${picture(map.id)}>${big(text(map.name))}${record}</div>`;
 }
 
 function drawEvening(evening) {
-  const matches = evening.matches.map(
-    (m) => `<div class="${m.us > m.them ? "won" : m.us < m.them ? "lost" : ""}">
+  const matches = evening.matches.map((m) => {
+    const tag = m.card ? `button data-card="${text(m.card)}" aria-label="Share this match"` : "div";
+    return `<${tag} class="${m.us > m.them ? "won" : m.us < m.them ? "lost" : ""}">
       ${big(`${m.us}:${m.them}`)}<span class="cut">${text(m.map)}</span>
-      <small>${m.kills} / ${m.assists} / ${m.deaths}</small></div>`,
-  );
+      <small>${m.kills} / ${m.assists} / ${m.deaths}</small></${tag.split(" ")[0]}>`;
+  });
   return `<div class="today" aria-label="Today">${matches.join("")}</div>`;
 }
 

@@ -10,6 +10,9 @@ public interface IGameArt
 {
     /// <summary>The file of a picture, or null when there is none. Kinds: map, overview, badge, weapon.</summary>
     string? Find(string kind, string name);
+
+    /// <summary>Radars, areas and skin names read from the game.</summary>
+    MapInfo Info { get; }
 }
 
 /// <summary>
@@ -20,7 +23,8 @@ public sealed partial class GameArt(string folder) : IGameArt
 {
     private const string Images = "panorama/images/";
     private const string StampFile = "made-from.txt";
-    private const int ReaderVersion = 1;
+    private const int ReaderVersion = 2;
+    private MapInfo? _info;
 
     private static readonly Dictionary<string, string> Extensions = new()
     {
@@ -29,6 +33,8 @@ public sealed partial class GameArt(string folder) : IGameArt
         ["badge"] = ".svg",
         ["weapon"] = ".svg",
     };
+
+    public MapInfo Info => _info ??= MapInfo.Load(folder);
 
     public string? Find(string kind, string name)
     {
@@ -58,7 +64,8 @@ public sealed partial class GameArt(string folder) : IGameArt
         }
 
         var vpk = new VpkReader(package);
-        var jobs = vpk.Files.Select(Plan).OfType<Job>().ToList();
+        var crops = new Dictionary<string, Crop>();
+        var jobs = vpk.Files.Select(file => Plan(file, crops)).OfType<Job>().ToList();
         int done = 0, skipped = 0;
         foreach (var job in jobs)
         {
@@ -85,11 +92,21 @@ public sealed partial class GameArt(string folder) : IGameArt
         }
 
         Directory.CreateDirectory(folder);
+        try
+        {
+            _info = MapInfo.Build(gameFolder, vpk, crops);
+            _info.Save(folder);
+        }
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            AppData.Log("Map areas could not be read: " + e.Message);
+        }
+
         File.WriteAllText(stampPath, stamp);
         AppData.Log($"Pictures copied from the game: {done - skipped}, skipped: {skipped}");
     }
 
-    private static Job? Plan(string file)
+    private static Job? Plan(string file, Dictionary<string, Crop> crops)
     {
         if (!file.StartsWith(Images, StringComparison.Ordinal))
         {
@@ -104,7 +121,18 @@ public sealed partial class GameArt(string folder) : IGameArt
 
         if (Overview().Match(name) is { Success: true } overview)
         {
-            return new Job(file, "overview", overview.Groups[1].Value, data => Png(CutMargins(Texture.Decode(data))));
+            string id = overview.Groups[1].Value;
+            return new Job(file, "overview", id, data =>
+            {
+                var picture = Texture.Decode(data);
+                var cut = CutMargins(picture, out var crop);
+                lock (crops)
+                {
+                    crops[id] = crop;
+                }
+
+                return Png(cut);
+            });
         }
 
         if (Badge().Match(name) is { Success: true } badge)
@@ -133,7 +161,7 @@ public sealed partial class GameArt(string folder) : IGameArt
     }
 
     /// <summary>The maps have wide empty edges. Without them the map is drawn larger on the tablet.</summary>
-    private static BitmapSource CutMargins(BitmapSource picture)
+    private static BitmapSource CutMargins(BitmapSource picture, out Crop crop)
     {
         const int VisibleAlpha = 40;
         int width = picture.PixelWidth, height = picture.PixelHeight;
@@ -150,9 +178,14 @@ public sealed partial class GameArt(string folder) : IGameArt
             }
         }
 
-        return right < 0
-            ? picture
-            : new CroppedBitmap(picture, new Int32Rect(left, top, right - left + 1, bottom - top + 1));
+        if (right < 0)
+        {
+            crop = new Crop(0, 0, width, height, width);
+            return picture;
+        }
+
+        crop = new Crop(left, top, right - left + 1, bottom - top + 1, width);
+        return new CroppedBitmap(picture, new Int32Rect(left, top, right - left + 1, bottom - top + 1));
     }
 
     private static byte[] Png(BitmapSource picture)

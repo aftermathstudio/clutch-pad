@@ -24,7 +24,7 @@ public sealed record PadSources(MatchTracker Match, IVoice Voice, IMixer Mixer);
 /// Serves the page to the tablet and sends it every change over a web socket. It also receives the feed of the game.
 /// Only paired devices in the same network get in, and they can only use the few actions in <see cref="Do"/>.
 /// </summary>
-public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMatch, PadSources sources)
+public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMatch, PadSources sources, SteamInfo? steam = null)
 {
     public const int DefaultPort = 8388;
     private const string Cookie = "clutchpad";
@@ -40,6 +40,8 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         ["/app.js"] = ("app.js", "text/javascript; charset=utf-8"),
         ["/pro.css"] = ("pro.css", "text/css; charset=utf-8"),
         ["/pro.js"] = ("pro.js", "text/javascript; charset=utf-8"),
+        ["/extras.js"] = ("extras.js", "text/javascript; charset=utf-8"),
+        ["/extras.css"] = ("extras.css", "text/css; charset=utf-8"),
         ["/text.woff2"] = ("text.woff2", "font/woff2"),
         ["/display.woff2"] = ("display.woff2", "font/woff2"),
         ["/icon.png"] = ("icon.png", "image/png"),
@@ -170,6 +172,8 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         app.MapPost("/pair", Pair);
         app.MapPost("/gsi", ReceiveFeed);
         app.MapGet("/art/{kind}/{name}", SendPicture);
+        app.MapGet("/card/{name}", SendCard);
+        app.MapGet("/places/{map}", SendPlaces);
         app.MapGet("/live", AcceptTablet);
         return app;
     }
@@ -296,6 +300,50 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         await context.Response.SendFileAsync(file);
     }
 
+    /// <summary>The picture of a finished match, to share.</summary>
+    private async Task SendCard(HttpContext context, string name)
+    {
+        if (!pairing.IsPaired(context.Request.Cookies[Cookie]))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        if (MatchCard.Find(name) is not { } file)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = "image/png";
+        context.Response.Headers.CacheControl = "private, max-age=604800";
+        await context.Response.SendFileAsync(file);
+    }
+
+    /// <summary>The named areas of a map, for the callout trainer.</summary>
+    private async Task SendPlaces(HttpContext context, string map)
+    {
+        if (!pairing.IsPaired(context.Request.Cookies[Cookie]))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        if (!art.Info.Places.TryGetValue(map, out var places))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        context.Response.ContentType = "application/json";
+        await context.Response.WriteAsync(JsonSerializer.Serialize(new
+        {
+            name = Names.Map(map),
+            lower = places.Any(p => p.Lower) && art.Find("overview", map + "_lower") != null,
+            places = places.Select(p => new { name = p.Name, x = p.X, y = p.Y, lower = p.Lower }),
+        }, Json));
+    }
+
     private async Task AcceptTablet(HttpContext context)
     {
         if (!context.WebSockets.IsWebSocketRequest || context.Request.Headers.Origin != "http://" + context.Request.Host)
@@ -405,6 +453,11 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         {
             sources.Match.Changed += SendMatch;
             sources.Voice.Changed += SendVoice;
+            if (steam != null)
+            {
+                steam.Changed -= SendSteam;
+                steam.Changed += SendSteam;
+            }
         }
         else
         {
@@ -430,12 +483,21 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
     {
         SendMatch();
         SendVoice();
+        SendSteam();
         Send("sound", () => new { channels = _sources.Mixer.Channels(), microphoneMuted = _sources.Mixer.MicrophoneMuted() });
     }
 
     private void SendMatch() => Send("game", () => _sources.Match.View());
 
     private void SendVoice() => Send("voice", () => _sources.Voice.View());
+
+    private void SendSteam()
+    {
+        if (steam != null)
+        {
+            Send("steam", steam.View);
+        }
+    }
 
     private void Send(string key, Func<object> view)
     {

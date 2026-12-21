@@ -1149,3 +1149,134 @@ main {
 .pairing #ask {
   display: none;
 }
+
+/* ---------- Colours for the shared parts (extras.css) ---------- */
+
+:root {
+  --x-ground: #0c1119;
+  --x-paper: #eef2f8;
+  --x-soft: #aab6c8;
+  --x-rule: #ffffff1a;
+  --x-accent: #4bd48a;
+  --x-on-accent: #07210f;
+  --x-good: #4bd48a;
+  --x-bad: #ff7d7d;
+  --x-ct: #7db2ff;
+  --x-t: #f2c45e;
+  --x-button: #26344d;
+  --x-radius: 0.9rem;
+  --x-touch: max(3rem, 48px);
+  --x-display: inherit;
+  --x-case: none;
+}
+
+/* ---------- Buy tip, match notes, skin, three and more kills ---------- */
+
+.advice {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  margin-bottom: var(--gap);
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+  border-left: 0.3rem solid var(--t);
+}
+
+.advice span {
+  color: var(--soft);
+}
+
+.advice b {
+  font-size: 1.25rem;
+  color: var(--t);
+}
+
+.advice small {
+  color: var(--soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.notes i {
+  padding: 0.1rem 0.55rem;
+  border-radius: 0.5rem;
+  background: var(--t);
+  color: #1c1405;
+  font-style: normal;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.weapon em,
+.box small {
+  font-style: normal;
+  font-size: 0.85em;
+  color: var(--soft);
+}
+
+.box strong small {
+  margin-left: 0.4rem;
+  font-weight: 500;
+}
+
+#moment.multi {
+  background: #090d15b3;
+}
+
+#moment.multi .words {
+  width: 100%;
+  padding: 2.2rem 0;
+  background: #121a28f2;
+  border-block: 0.18rem solid var(--good);
+  animation: sweep 0.35s ease-out both;
+}
+
+#moment.multi h1 {
+  margin: 0;
+  color: var(--good);
+}
+
+.steam {
+  margin-bottom: var(--gap);
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+}
+
+.trainer {
+  margin-top: var(--gap);
+}
+
+.evening button.card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3.2rem;
+  padding: 0 0.95rem;
+  text-align: left;
+}
+
+.evening button.card .cut {
+  min-width: 0;
+}
+
+.weapon .name em {
+  display: block;
+  margin-top: -0.1rem;
+  font-size: 0.8rem;
+}
+
+#details > .watch {
+  padding: 1rem;
+  background: var(--card);
+  border-radius: 1.2rem;
+}

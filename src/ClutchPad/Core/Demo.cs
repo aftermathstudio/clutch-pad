@@ -80,7 +80,9 @@ public sealed class Demo : IDisposable
             while (true)
             {
                 _match.Feed(new JsonObject { ["player"] = new JsonObject { ["activity"] = "menu" } });
-                await Wait(9);
+                await Wait(4);
+                _match.ReportMatchFound();
+                await Wait(6);
                 await PlayMatch();
             }
         }
@@ -95,17 +97,18 @@ public sealed class Demo : IDisposable
         // The match is joined at 10 : 8, so it is short enough to watch to the end.
         var scene = new Scene { Us = 10, Them = 8, Kills = 17, Deaths = 12, Mvps = 2 };
 
-        await Round(scene, won: true, bomb: false, mvp: true);
-        await Round(scene, won: false, bomb: true, mvp: false);
-        await Round(scene, won: true, bomb: true, mvp: false);
-        await Round(scene, won: true, bomb: false, mvp: true, last: true);
+        await Round(scene, won: true, bomb: false, mvp: true, money: 5400, flash: true);
+        await Round(scene, won: false, bomb: true, mvp: false, money: 2100);
+        await Round(scene, won: true, bomb: true, mvp: false, money: 6200);
+        await Round(scene, won: true, bomb: false, mvp: true, money: 4350, kills: 3, last: true);
         scene.Phase = "gameover";
         scene.RoundPhase = "over";
         Show(scene);
         await Wait(14);
     }
 
-    private async Task Round(Scene scene, bool won, bool bomb, bool mvp, bool last = false)
+    private async Task Round(
+        Scene scene, bool won, bool bomb, bool mvp, int money, bool flash = false, int kills = 1, bool last = false)
     {
         scene.RoundPhase = "freezetime";
         scene.Bomb = null;
@@ -113,20 +116,36 @@ public sealed class Demo : IDisposable
         scene.Health = 100;
         scene.Clip = 30;
         scene.RoundKills = scene.RoundHeadshots = 0;
-        scene.Money = 4750;
+        scene.Money = money;
         Show(scene);
-        await Wait(3);
+        await Wait(4);
 
         scene.RoundPhase = "live";
         scene.Money = 1250;
         Show(scene);
         await Wait(4);
 
+        if (flash)
+        {
+            foreach (int strength in new[] { 255, 255, 200, 120, 50, 0 })
+            {
+                scene.Flashed = strength;
+                Show(scene);
+                await Wait(0.5);
+            }
+        }
+
         scene.Clip = 22;
         scene.Health = 78;
-        scene.AddKill(headshot: mvp);
-        Show(scene);
-        await Wait(5);
+        for (int i = 0; i < kills; i++)
+        {
+            scene.AddKill(headshot: mvp || i == 1);
+            scene.Clip -= 5;
+            Show(scene);
+            await Wait(kills > 1 ? 2 : 5);
+        }
+
+        _match.ReportDamage(new Dictionary<string, int> { ["Bot A"] = 100, ["Bot B"] = 27 + (kills - 1) * 100, ["Bot C"] = 14 });
 
         if (bomb)
         {
@@ -139,6 +158,7 @@ public sealed class Demo : IDisposable
         if (won)
         {
             scene.AddKill(headshot: false);
+            scene.Losses = 0;
             scene.Us++;
             scene.Played += "C";
             scene.Mvps += mvp ? 1 : 0;
@@ -150,6 +170,7 @@ public sealed class Demo : IDisposable
             Show(scene);
             await Wait(4);
             scene.Them++;
+            scene.Losses++;
             scene.Played += "T";
         }
 
@@ -184,6 +205,8 @@ public sealed class Demo : IDisposable
         public int Mvps { get; set; }
         public string Played { get; set; } = "";
         public int RoundKills { get; set; }
+        public int Flashed { get; set; }
+        public int Losses { get; set; }
         public int RoundHeadshots { get; set; }
 
         public void AddKill(bool headshot)
@@ -205,8 +228,8 @@ public sealed class Demo : IDisposable
                     ["name"] = Map,
                     ["phase"] = Phase,
                     ["round"] = Us + Them,
-                    ["team_ct"] = new JsonObject { ["score"] = Us },
-                    ["team_t"] = new JsonObject { ["score"] = Them },
+                    ["team_ct"] = new JsonObject { ["score"] = Us, ["consecutive_round_losses"] = Losses, ["timeouts_remaining"] = 2 },
+                    ["team_t"] = new JsonObject { ["score"] = Them, ["consecutive_round_losses"] = 0, ["timeouts_remaining"] = 3 },
                     ["round_wins"] = RoundWins(),
                 },
                 ["round"] = new JsonObject { ["phase"] = RoundPhase, ["bomb"] = Bomb, ["win_team"] = Winner },
@@ -224,13 +247,14 @@ public sealed class Demo : IDisposable
                         ["money"] = Money,
                         ["round_kills"] = RoundKills,
                         ["round_killhs"] = RoundHeadshots,
+                        ["flashed"] = alive ? Flashed : 0,
                     },
                     ["match_stats"] = alive
                         ? new JsonObject { ["kills"] = Kills, ["assists"] = 5, ["deaths"] = Deaths, ["mvps"] = Mvps }
                         : null,
                     ["weapons"] = new JsonObject
                     {
-                        ["weapon_0"] = Weapon("weapon_m4a1_silencer", "Rifle", "active", Clip, 60),
+                        ["weapon_0"] = Weapon("weapon_m4a1_silencer", "Rifle", "active", Clip, 60, "cu_m4a1_hyper_beast"),
                         ["weapon_1"] = Weapon("weapon_usp_silencer", "Pistol", "holstered", 12, 24),
                         ["weapon_2"] = Weapon("weapon_flashbang", "Grenade", "holstered", null, 2),
                         ["weapon_3"] = Weapon("weapon_smokegrenade", "Grenade", "holstered", null, 1),
@@ -240,9 +264,12 @@ public sealed class Demo : IDisposable
             };
         }
 
-        private static JsonObject Weapon(string name, string type, string state, int? clip, int reserve)
+        private static JsonObject Weapon(string name, string type, string state, int? clip, int reserve, string paintKit = "default")
         {
-            var weapon = new JsonObject { ["name"] = name, ["type"] = type, ["state"] = state, ["ammo_reserve"] = reserve };
+            var weapon = new JsonObject
+            {
+                ["name"] = name, ["type"] = type, ["state"] = state, ["ammo_reserve"] = reserve, ["paintkit"] = paintKit,
+            };
             if (clip != null)
             {
                 weapon["ammo_clip"] = clip;

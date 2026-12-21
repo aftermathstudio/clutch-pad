@@ -19,6 +19,17 @@ public sealed record SavedMatch
     /// <summary>Kills in the rounds the app saw. Headshots are only known for those.</summary>
     public int KillsSeen { get; init; }
 
+    /// <summary>The most kills in one round.</summary>
+    public int BestRound { get; init; }
+
+    /// <summary>All damage done, when the console log of the game was on. Null when it is not known.</summary>
+    public int? Damage { get; init; }
+
+    public int Rounds { get; init; }
+
+    /// <summary>The file name of the picture made for sharing, or null.</summary>
+    public string? Card { get; init; }
+
     /// <summary>1 for a win, -1 for a loss, 0 for a draw.</summary>
     internal int Result => Math.Sign(Us - Them);
 }
@@ -45,6 +56,9 @@ public static class Statistics
             killsPerMatch = matches.Average(m => m.Kills).ToString("0.0", CultureInfo.InvariantCulture),
             mostKills = matches.Max(m => m.Kills),
             mvps = matches.Sum(m => m.Mvps),
+            bestRound = matches.Max(m => m.BestRound),
+            aces = matches.Count(m => m.BestRound >= 5),
+            adr = Adr(matches),
             streak = Streak(matches),
             recent = matches.TakeLast(RecentMatches).Select(m => m.Result).ToList(),
         };
@@ -69,6 +83,7 @@ public static class Statistics
                 wins = Wins(here),
                 losses = Losses(here),
                 killsPerDeath = KillsPerDeath(here),
+                adr = Adr(here),
             };
         }
 
@@ -107,6 +122,8 @@ public static class Statistics
                 kills = m.Kills,
                 assists = m.Assists,
                 deaths = m.Deaths,
+                adr = Adr([m]),
+                card = m.Card,
             }).ToList(),
         };
     }
@@ -126,6 +143,15 @@ public static class Statistics
     internal static string? Percent(int part, int whole) => whole <= 0
         ? null
         : Math.Round(100.0 * Math.Min(part, whole) / whole).ToString("0", CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Average damage a round, only from matches whose damage is known. Null when none is.</summary>
+    internal static string? Adr(IEnumerable<SavedMatch> matches)
+    {
+        var known = matches.Where(m => m.Damage != null && m.Rounds > 0).ToList();
+        return known.Count == 0
+            ? null
+            : Math.Round(known.Sum(m => m.Damage!.Value) / (double)known.Sum(m => m.Rounds)).ToString(CultureInfo.InvariantCulture);
+    }
 
     private static string KillsPerDeath(IEnumerable<SavedMatch> matches)
     {

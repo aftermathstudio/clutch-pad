@@ -23,6 +23,15 @@ public sealed class Settings
 
     public bool SupportGiven { get; set; }
 
+    /// <summary>The Premier maps seen last, to notice a new season, and what changed then.</summary>
+    public List<string>? KnownSeason { get; set; }
+
+    public DateTime? SeasonChanged { get; set; }
+
+    public List<string> SeasonAdded { get; set; } = [];
+
+    public List<string> SeasonRemoved { get; set; } = [];
+
     /// <summary>The newer, scoreboard look on the tablet instead of the classic one.</summary>
     public bool ProTheme { get; set; }
 }

@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/banner.jpg" alt="Clutch Pad: the classic look and the PRO THEME on two tablets"></p>
 
 <p align="center"><b>Turn a spare tablet into a live Counter-Strike 2 and Discord panel.</b><br>
-Free and open source. No account, no subscription, and nothing leaves your home network.</p>
+Free and open source. No account, no subscription, and nothing about you leaves your home network.</p>
 
 <p align="center"><a href="https://buymeacoffee.com/aftermathstudio"><img src="https://img.shields.io/badge/Buy_me_a_coffee-ffdd00?style=for-the-badge&amp;logo=buymeacoffee&amp;logoColor=black" alt="Buy me a coffee"></a></p>
 
@@ -16,7 +16,24 @@ Free and open source. No account, no subscription, and nothing leaves your home 
 - **Mixes your sound.** Separate sliders for CS2, Discord and the whole PC, and a switch for your microphone.
 - **Celebrates.** Full-screen moments for a win, a loss and an MVP round.
 - **Knows this season's Premier maps.** Your record on each of them, also the ones you have not played yet. When Valve changes the map pool, Clutch Pad follows by itself after the next CS2 update.
-- **Keeps your stats.** Win rate, kills per death, headshots, your last 10 results and every map you play.
+- **Keeps your stats.** Win rate, kills per death, damage a round, headshots, your best round, your last 10 results and every map you play.
+- **Calls you back to the PC.** A loud full-screen alert and a sound when your match is found, so you can wait in the kitchen.
+- **Gives a buy tip** in buy time, from your money, the loss bonus and the score: full buy, force buy, save or spend it all.
+- **Tells you where the match stands:** match point, last round of the half, sides switch, overtime and the timeouts left.
+- **Makes a picture of each match** to share in Discord: the result, the map and your numbers. Your PC keeps a copy in Pictures.
+- **Cheers your 3K, 4K and ace,** and shows when you are flashed, in smoke or burning.
+- **Teaches the callouts.** Every area of each map, with its name, and a quiz of 10.
+- **Shows the whole match when you watch** a friend, a demo or GOTV: all ten players, their money and the radar with dots.
+- **Shows the CS2 update** while Steam downloads it, the newest news from Valve and a new Premier season.
+
+<table>
+<tr><td><img src="docs/screens/buy-tip.jpg" alt="Buy time with a buy tip and the timeouts left"></td><td><img src="docs/screens/match-card.jpg" alt="The picture of a match, ready to share"></td></tr>
+<tr><td align="center">A buy tip in buy time</td><td align="center">A picture of each match</td></tr>
+<tr><td><img src="docs/screens/callouts.jpg" alt="The callout trainer on Ancient"></td><td><img src="docs/screens/watching.jpg" alt="Watching a match: all ten players and the radar"></td></tr>
+<tr><td align="center">Callouts of each map</td><td align="center">The whole match while you watch</td></tr>
+<tr><td><img src="docs/screens/match-found.jpg" alt="Match found, full screen"></td><td><img src="docs/screens/multi-kill.jpg" alt="A 3K moment"></td></tr>
+<tr><td align="center">Match found</td><td align="center">Your 3K, 4K and ace</td></tr>
+</table>
 
 Works on any iPad or Android tablet, from 7 inches up to 14.6, upright or on its side, and on a phone. There is nothing to install on the tablet, it only needs a browser.
 
@@ -110,6 +127,8 @@ There is nothing to set up. Clutch Pad finds your game and adds a small file tha
 
 **Premier maps.** CS2 keeps the list of each Premier season in its own game files. Clutch Pad reads the newest one from your game every time CS2 starts, so a new season shows on the tablet as soon as Steam has updated the game, with no update of Clutch Pad. The window shows the list it found under **Counter-Strike 2**. If the game ever stores it differently and nothing is found, the tablet shows the maps you played instead. You can also set the list yourself in `%APPDATA%\ClutchPad\settings.json`, for example `"PremierMaps": ["de_mirage", "de_nuke"]`.
 
+**Match found and damage (optional).** Two things are not in the feed of the game, so Clutch Pad reads them from the console log that CS2 writes. In Steam right-click **Counter-Strike 2**, choose **Properties**, and add `-condebug` under **Launch options**. The window has a button that copies it for you. Then the tablet shows when your match is found, and your damage a round. Without it all else works.
+
 Want to see the tablet at work without playing? Tick **Show a demo match on the tablet**.
 
 ## Discord (optional, about 2 minutes)
@@ -140,27 +159,31 @@ Treat the Client Secret like a password. Clutch Pad stores it encrypted for your
 | `Missing "redirect_uri"` or `Invalid redirect_uri` | The redirect of step 2 is missing or different. It is `http://127.0.0.1`, with no slash at the end, and needs **Save Changes**. |
 | "Discord refused the sign-in" | The Client Secret is wrong or was reset later. Make a new one and paste it. |
 | Discord's window never appears | Open the Discord program itself, not its website, and bring it to the front. |
+| No "Match found" or no damage a round | Add `-condebug` to the launch options of CS2 and start it again. |
 
 The log is in `%APPDATA%\ClutchPad\clutchpad.log`.
 
 ## Fair play
 
-Clutch Pad only uses [Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration), the feed that Valve built into the game for tools like this one. It does not read the memory of the game, does not change it and does not press any key in it.
+Clutch Pad only uses [Game State Integration](https://developer.valvesoftware.com/wiki/Counter-Strike:_Global_Offensive_Game_State_Integration), the feed that Valve built into the game for tools like this one, and the console log that CS2 itself writes with `-condebug`. It does not read the memory of the game, does not change it and does not press any key in it. It does not accept a match for you: it only tells you.
 
-That also sets its limits. CS2 does not tell a player's own tools these things, so Clutch Pad cannot show them:
+That also sets its limits. While you play, CS2 does not tell a player's own tools these things, so Clutch Pad does not show them:
 
-- where players are, or how many are alive
+- where other players are, or how many are alive
 - the scoreboard of other players
-- your rank, your damage, or which maps the lobby picks
+- the bomb timer
+- your rank, or which maps the lobby picks
 - the round clock: Clutch Pad counts it itself, so it can be a second off
+
+The radar with all players appears only when you watch a match, a demo or GOTV, where the game itself shows the same.
 
 Leagues and platforms other than Valve's own matchmaking have their own rules. Check them before you use any extra tool there.
 
 ## Privacy
 
-- No account, no tracking and no server on the internet. The only outside connection is to Discord, and only if you set that up.
+- No account, no tracking and no server of ours. Clutch Pad asks Steam's public news feed for the newest CS2 headline every few hours, which sends nothing about you, and talks to Discord only if you set that up.
 - Only tablets that you paired get in, and only from your own network. The link between PC and tablet is not encrypted, so use it at home and not on public Wi-Fi.
-- Settings, matches and pictures are in `%APPDATA%\ClutchPad`.
+- Settings, matches and pictures are in `%APPDATA%\ClutchPad`. The pictures of your matches are also in `Pictures\Clutch Pad`.
 - The map pictures are copied from your own installed game. They belong to Valve and are not part of this project.
 
 ## Remove it
@@ -200,6 +223,6 @@ After your first finished match, the tablet asks once in a small card. It asks o
 
 ## License
 
-[MIT](LICENSE). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The letters are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) and Sofia Sans Extra Condensed by Lettersoup, under the [SIL Open Font License](src/ClutchPad/Assets/Fonts/OFL.txt).
+[MIT](LICENSE). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The map areas are read with code ported from [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT) and [ZstdSharp](https://github.com/oleg-st/ZstdSharp) (MIT). The letters are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) and Sofia Sans Extra Condensed by Lettersoup, under the [SIL Open Font License](src/ClutchPad/Assets/Fonts/OFL.txt).
 
 Clutch Pad is a fan project. It is not made, supported or approved by Valve or Discord. Counter-Strike and its artwork belong to Valve Corporation, Discord belongs to Discord Inc.

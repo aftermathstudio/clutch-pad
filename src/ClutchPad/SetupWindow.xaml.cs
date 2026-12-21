@@ -171,6 +171,7 @@ public partial class SetupWindow : Window
         Mark(GameState, _app.Match.Receiving ? "Connected" : ready ? "Ready" : "Needs you", ready ? "Good" : "Wait");
         SeasonText.Text = "Premier maps this season: " + string.Join(", ", _app.Season.Select(Names.Map)) + ".";
         SeasonText.Visibility = If(_app.Season.Count > 0);
+        RefreshExtras();
         GameText.Text = true switch
         {
             _ when _app.GameFolder == null => "CS2 was not found on this PC. Install it with Steam, then start Clutch Pad again.",
@@ -180,6 +181,25 @@ public partial class SetupWindow : Window
             _ => "Start CS2 as always, there is nothing to set up in the game." + pictures,
         };
     }
+
+    private void RefreshExtras()
+    {
+        bool on = _app.Console.Active;
+        ExtrasText.Text = on
+            ? "Match found alerts and damage per round are on."
+            : "Optional: for a match found alert on the tablet and your damage per round, add -condebug to the "
+              + "launch options of CS2 in Steam (right-click CS2, Properties). It only makes the game write its console to a file.";
+        CopyOption.Visibility = If(!on);
+    }
+
+    private void OnCopyOption(object sender, RoutedEventArgs e)
+    {
+        Clipboard.SetText("-condebug");
+        CopyOption.Content = "Copied";
+    }
+
+    private void OnCards(object sender, RoutedEventArgs e) =>
+        Shell.Open(Directory.Exists(MatchCard.PicturesPath) ? MatchCard.PicturesPath : MatchCard.FolderPath);
 
     // ---------- Discord ----------
 

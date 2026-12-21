@@ -12,7 +12,9 @@
     <link rel="icon" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/extras.css" />
     <script src="/app.js" defer></script>
+    <script src="/extras.js" defer></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true" style="position: absolute">
@@ -75,6 +77,16 @@
         <button id="notnow">Not now</button>
       </div>
     </div>
+    <div id="effects" aria-hidden="true"></div>
+    <div id="found" role="alert" hidden>
+      <div class="words">
+        <b>Match found</b>
+        <p>Accept it on your PC</p>
+        <span class="left"></span>
+      </div>
+    </div>
+    <div id="card" role="dialog" aria-label="Picture of the match" hidden></div>
+    <div id="trainer" role="dialog" aria-label="Callout trainer" hidden></div>
     <p id="note" role="status"></p>
     <p id="lost">Looking for your PC…</p>
 

@@ -1456,3 +1456,133 @@ svg {
 .pairing #ask {
   display: none;
 }
+
+/* ---------- Colours for the shared parts (extras.css) ---------- */
+
+:root {
+  --x-ground: var(--ink);
+  --x-paper: var(--paper);
+  --x-soft: var(--soft);
+  --x-rule: var(--rule);
+  --x-accent: var(--t);
+  --x-on-accent: var(--ink);
+  --x-good: var(--ct);
+  --x-bad: var(--bomb);
+  --x-ct: var(--ct);
+  --x-t: var(--t);
+  --x-button: var(--raised);
+  --x-radius: 0;
+  --x-touch: var(--touch);
+  --x-display: var(--display);
+  --x-case: uppercase;
+}
+
+/* ---------- Buy tip, match notes, skin, three and more kills ---------- */
+
+.money .advice {
+  display: grid;
+  justify-items: end;
+  margin-left: auto;
+  min-width: 0;
+  text-align: right;
+}
+
+.money .advice b {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--t);
+  text-transform: uppercase;
+}
+
+.money .advice span {
+  max-width: 100%;
+  font-size: max(0.9rem, 12px);
+  color: var(--soft);
+}
+
+.notes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-left: 0.8rem;
+  vertical-align: middle;
+}
+
+.notes i {
+  padding: 0.15rem 0.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-style: normal;
+  font-size: max(0.9rem, 12px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.weapon em {
+  display: block;
+  font-style: normal;
+  font-size: 0.85em;
+  color: var(--soft);
+}
+
+#moment.multi {
+  top: 22%;
+  bottom: 22%;
+  --field: var(--paper);
+}
+
+.pool .steam {
+  flex: none;
+  padding: 0.7rem var(--pad);
+  border-bottom: 2px solid var(--rule);
+}
+
+.pool .title [data-trainer] {
+  align-self: stretch;
+  padding: 0 1.1rem;
+  background: var(--raised);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.today button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.2rem;
+  padding: 0 var(--pad);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.today button .big {
+  min-width: 3.6rem;
+  font-size: 1.9rem;
+}
+
+.today .lost.big,
+.today button.lost .big {
+  color: var(--bomb);
+}
+
+.today button.won .big {
+  color: var(--ct);
+}
+
+.today button small {
+  margin-left: auto;
+  font-size: max(0.95rem, 12px);
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+#main .watch {
+  padding: var(--pad);
+}

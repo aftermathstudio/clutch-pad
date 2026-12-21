@@ -1,0 +1,402 @@
+/* Shared by both looks: the match found alert, screen effects, the picture of a match, the callout trainer and
+   watching mode. The colours come from each look, as --x-... variables. */
+
+#effects,
+#found,
+#card,
+#trainer {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- Flashed, smoked, burning ---------- */
+
+#effects {
+  z-index: 5;
+  pointer-events: none;
+  --flashed: 0;
+  --smoked: 0;
+  --burning: 0;
+}
+
+#effects::before,
+#effects::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.25s linear;
+}
+
+#effects::before {
+  background: #fff;
+  opacity: var(--flashed);
+}
+
+#effects::after {
+  background: radial-gradient(transparent 40%, #ff6a1a 130%), #8d949a;
+  background-blend-mode: normal;
+  opacity: max(var(--smoked), var(--burning));
+  box-shadow: inset 0 0 calc(var(--burning) * 9rem) #ff5a14;
+}
+
+/* ---------- Match found ---------- */
+
+#found {
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: var(--x-accent);
+  color: var(--x-on-accent);
+  text-align: center;
+  animation: found-pulse 1s ease-in-out infinite alternate;
+}
+
+#found[hidden],
+#card[hidden],
+#trainer[hidden] {
+  display: none;
+}
+
+#found b {
+  display: block;
+  font-family: var(--x-display);
+  font-weight: 800;
+  font-size: min(16vw, 26vh);
+  line-height: 0.95;
+  text-transform: var(--x-case);
+}
+
+#found p {
+  margin-top: 1rem;
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+#found .left {
+  display: block;
+  margin-top: 1.4rem;
+  font-family: var(--x-display);
+  font-size: 4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes found-pulse {
+  to {
+    filter: brightness(1.18);
+  }
+}
+
+/* ---------- Picture of a match ---------- */
+
+#card {
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: #000d;
+}
+
+#card .frame {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  max-width: min(100%, 75rem);
+  text-align: center;
+  color: var(--x-paper);
+}
+
+#card img {
+  width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: var(--x-radius);
+  -webkit-touch-callout: default;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+#card p {
+  color: var(--x-soft);
+  font-size: 1.1rem;
+}
+
+#card .close,
+#trainer .close,
+#moment .share,
+#trainer .main {
+  min-height: var(--x-touch);
+  padding: 0 1.6rem;
+  border-radius: var(--x-radius);
+  background: var(--x-button);
+  color: var(--x-paper);
+  font-weight: 600;
+}
+
+#moment .share {
+  margin-top: 1.6rem;
+  background: var(--x-paper);
+  color: var(--x-ground);
+  font-size: 1.2rem;
+}
+
+/* ---------- Callout trainer ---------- */
+
+#trainer {
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--x-ground);
+  color: var(--x-paper);
+}
+
+#trainer .top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+}
+
+#trainer .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+#trainer .chip {
+  min-height: max(2.6rem, 44px);
+  padding: 0 1rem;
+  border-radius: var(--x-radius);
+  background: var(--x-button);
+  color: var(--x-soft);
+  font-weight: 600;
+}
+
+#trainer .chip.on {
+  background: var(--x-paper);
+  color: var(--x-ground);
+}
+
+#trainer .board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 21rem);
+  gap: 1.2rem;
+}
+
+.plan-box {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plan-box .plan {
+  position: relative;
+}
+
+.plan-box .plan img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#trainer .place {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.15rem 0.45rem;
+  border-radius: calc(var(--x-radius) / 2);
+  background: #000c;
+  color: #fff;
+  font-size: max(0.85rem, 11px);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#trainer .place.right {
+  background: var(--x-good);
+  color: #000;
+}
+
+#trainer .place.wrong {
+  background: var(--x-bad);
+  color: #000;
+}
+
+#trainer .side {
+  display: grid;
+  gap: 0.8rem;
+  align-content: center;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+
+#trainer .side h1,
+#trainer .side .big {
+  font-family: var(--x-display);
+  font-size: 3.4rem;
+  line-height: 1;
+}
+
+#trainer .label,
+#trainer .tally {
+  color: var(--x-soft);
+}
+
+#trainer .good {
+  color: var(--x-good);
+  font-weight: 700;
+}
+
+#trainer .bad {
+  color: var(--x-bad);
+  font-weight: 700;
+}
+
+#trainer .main {
+  justify-self: start;
+  background: var(--x-accent);
+  color: var(--x-on-accent);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #trainer .board {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}
+
+/* ---------- Watching a match ---------- */
+
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+  gap: 1rem;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+.watch .dot {
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -0.45rem 0 0 -0.45rem;
+  border: 2px solid #000;
+  border-radius: 50%;
+  transition:
+    left 0.25s linear,
+    top 0.25s linear;
+}
+
+.watch .dot span {
+  position: absolute;
+  left: 1.1rem;
+  top: -0.35rem;
+  font-size: max(0.75rem, 10px);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 3px #000;
+  white-space: nowrap;
+}
+
+.watch .dot.ct,
+.watch .health.ct {
+  background: var(--x-ct);
+}
+
+.watch .dot.t,
+.watch .health.t {
+  background: var(--x-t);
+}
+
+.watch .teams {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.watch h2 {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1.2rem;
+  margin-bottom: 0.3rem;
+}
+
+.watch .ct h2 b {
+  color: var(--x-ct);
+}
+
+.watch .t h2 b {
+  color: var(--x-t);
+}
+
+.watch .who {
+  position: relative;
+  display: grid;
+  grid-template-columns: 0.4rem minmax(0, 1fr) 4.4rem 4.4rem 5rem;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.4rem;
+  font-size: max(0.95rem, 12px);
+  border-bottom: 1px solid var(--x-rule);
+}
+
+.watch .who span:nth-last-child(-n + 2) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--x-soft);
+}
+
+.watch .health {
+  height: 1.6rem;
+  clip-path: inset(calc(100% - var(--level)) 0 0 0);
+}
+
+.watch .dead {
+  opacity: 0.45;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .watch {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(12rem, 1fr) auto;
+  }
+}
+
+/* ---------- What Steam says ---------- */
+
+.steam {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.steam p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--x-soft);
+}
+
+.steam b {
+  color: var(--x-paper);
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+
+.steam .update b {
+  color: var(--x-accent);
+}
+
+.steam a {
+  color: inherit;
+}
