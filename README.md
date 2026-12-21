@@ -4,7 +4,8 @@
 Free and open source. No account, no subscription, and nothing about you leaves your home network.</p>
 
 <p align="center">
-<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe"><img src="docs/download.png" width="380" alt="Download Clutch Pad for Windows"></a>
+<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe"><img src="docs/download.png" width="340" alt="Download Clutch Pad for Windows"></a>
+<a href="https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad-linux-x64.tar.gz"><img src="docs/download-linux.png" width="293" alt="Download Clutch Pad for Linux"></a>
 </p>
 
 <p align="center">
@@ -16,7 +17,7 @@ Free and open source. No account, no subscription, and nothing about you leaves 
 
 <p align="center"><a href="#install">Install</a> &nbsp;·&nbsp; <a href="#connect-your-tablet">Connect your tablet</a> &nbsp;·&nbsp; <a href="#what-it-does">Features</a> &nbsp;·&nbsp; <a href="#fair-play">Fair play</a> &nbsp;·&nbsp; <a href="#if-something-does-not-work">Help</a> &nbsp;·&nbsp; <a href="#support">Support</a></p>
 
-<p align="center">Windows 10 and 11 &nbsp;·&nbsp; iPad and Android tablets &nbsp;·&nbsp; two looks, one switch</p>
+<p align="center">Windows 10 and 11 &nbsp;·&nbsp; Linux &nbsp;·&nbsp; iPad and Android tablets &nbsp;·&nbsp; two looks, one switch</p>
 
 ## What it does
 
@@ -90,7 +91,9 @@ The names and numbers in these pictures are invented. They come from the demo th
 
 ## Install
 
-You need Windows 10 or 11 (64-bit), CS2 from Steam, and a tablet on the same network as the PC.
+You need CS2 from Steam, a tablet on the same network as your computer, and Windows 10 or 11 or a 64-bit Linux.
+
+### Windows
 
 1. [Download **ClutchPad.exe**](https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad.exe) (or pick a version on the [Releases](https://github.com/aftermathstudio/clutch-pad/releases) page) and put it in a folder where it can stay, for example `Documents\Clutch Pad`.
 2. Open it. There is no installer.
@@ -101,14 +104,26 @@ Windows may say "Windows protected your PC", because the file is not signed with
 Get-FileHash .\ClutchPad.exe
 ```
 
+### Linux
+
+Ubuntu, Fedora, Arch, Mint, Pop!_OS and other 64-bit distributions. There is nothing to install as root.
+
+1. [Download **ClutchPad-linux-x64.tar.gz**](https://github.com/aftermathstudio/clutch-pad/releases/latest/download/ClutchPad-linux-x64.tar.gz) and unpack it.
+2. In the folder `clutch-pad` run `bash install.sh`. It puts Clutch Pad in your apps menu and starts it.
+3. The setup page opens in your browser at `http://127.0.0.1:8388/setup`. It is the same as the window of the Windows version: the QR code, CS2, Discord and the options.
+
+Clutch Pad runs in the background. Open the setup page again from the apps menu, and stop it there with **Quit Clutch Pad** or with `clutch-pad --quit`. The volume sliders use `pactl`, which comes with PulseAudio and PipeWire; if it is missing, install `pulseaudio-utils` (Debian, Ubuntu, Fedora) or `libpulse` (Arch). If your firewall is on, the installer tells you the one command that lets your tablet in.
+
+<img src="docs/screens/linux-setup.jpg" width="640" alt="The setup page of the Linux version in a browser">
+
 You can also [build it yourself](#build-it-yourself).
 
 ## Connect your tablet
 
 <img src="docs/screens/window.png" width="420" align="right" alt="The Clutch Pad window with a QR code">
 
-1. In the Clutch Pad window choose **Allow on my network**. Windows asks for permission once.
-2. Choose **iPad** or **Android** at the top of the window. It shows the steps for your tablet, the same as here.
+1. In the Clutch Pad window choose **Allow on my network**. Windows asks for permission once. On Linux this step is not needed.
+2. Choose **iPad** or **Android** in the window (on Linux: on the setup page). It shows the steps for your tablet, the same as here.
 
 **iPad**
 
@@ -136,7 +151,7 @@ The code works once and for 10 minutes. **New code** gives you another one. Afte
 
 There is nothing to set up. Clutch Pad finds your game and adds a small file that tells CS2 to send it the state of your match. **If CS2 was open when you started Clutch Pad for the first time, close it and start it again once.**
 
-**Premier maps.** CS2 keeps the list of each Premier season in its own game files. Clutch Pad reads the newest one from your game every time CS2 starts, so a new season shows on the tablet as soon as Steam has updated the game, with no update of Clutch Pad. The window shows the list it found under **Counter-Strike 2**. If the game ever stores it differently and nothing is found, the tablet shows the maps you played instead. You can also set the list yourself in `%APPDATA%\ClutchPad\settings.json`, for example `"PremierMaps": ["de_mirage", "de_nuke"]`.
+**Premier maps.** CS2 keeps the list of each Premier season in its own game files. Clutch Pad reads the newest one from your game every time CS2 starts, so a new season shows on the tablet as soon as Steam has updated the game, with no update of Clutch Pad. The window shows the list it found under **Counter-Strike 2**. If the game ever stores it differently and nothing is found, the tablet shows the maps you played instead. You can also set the list yourself in `settings.json` in the data folder (see [Privacy](#privacy)), for example `"PremierMaps": ["de_mirage", "de_nuke"]`.
 
 **Match found and damage (optional).** Two things are not in the feed of the game, so Clutch Pad reads them from the console log that CS2 writes. In Steam right-click **Counter-Strike 2**, choose **Properties**, and add `-condebug` under **Launch options**. The window has a button that copies it for you. Then the tablet shows when your match is found, and your damage a round. Without it all else works.
 
@@ -154,14 +169,14 @@ Discord only opens voice control to apps that you made yourself. So you make a f
 
 <img src="docs/screens/discord.png" width="420" alt="The Discord steps in the Clutch Pad window">
 
-Treat the Client Secret like a password. Clutch Pad stores it encrypted for your Windows account and sends it only to Discord.
+Treat the Client Secret like a password. Clutch Pad stores it encrypted for your Windows account (on Linux in a file that only your user can read) and sends it only to Discord.
 
 ## If something does not work
 
 | What you see | What to do |
 | --- | --- |
 | The tablet cannot open the address | Both have to be on the same network. Guest Wi-Fi and a VPN on either device block it. |
-| The address starts with the wrong numbers | Your PC has several networks. Quit Clutch Pad, open `%APPDATA%\ClutchPad\settings.json` and set `"Address"` to the right one, for example `"192.168.1.20"`. |
+| The address starts with the wrong numbers | Your PC has several networks. Quit Clutch Pad, open `settings.json` in the data folder and set `"Address"` to the right one, for example `"192.168.1.20"`. |
 | "This code has ended" | Choose **New code** in the window. |
 | "CS2 is open. No match data yet" | Close CS2 and start it again once. It only reads its settings when it starts. |
 | The Premier maps are not this season's | Start CS2 once after Steam has updated it, then reopen the Clutch Pad window. |
@@ -172,7 +187,7 @@ Treat the Client Secret like a password. Clutch Pad stores it encrypted for your
 | Discord's window never appears | Open the Discord program itself, not its website, and bring it to the front. |
 | No "Match found" or no damage a round | Add `-condebug` to the launch options of CS2 and start it again. |
 
-The log is in `%APPDATA%\ClutchPad\clutchpad.log`.
+The log is `clutchpad.log` in the data folder: `%APPDATA%\ClutchPad` on Windows, `~/.config/ClutchPad` on Linux. The setup has a **Log folder** button.
 
 ## Fair play
 
@@ -194,10 +209,14 @@ Leagues and platforms other than Valve's own matchmaking have their own rules. C
 
 - No account, no tracking and no server of ours. Clutch Pad asks Steam's public news feed for the newest CS2 headline every few hours, which sends nothing about you, and talks to Discord only if you set that up.
 - Only tablets that you paired get in, and only from your own network. The link between PC and tablet is not encrypted, so use it at home and not on public Wi-Fi.
-- Settings, matches and pictures are in `%APPDATA%\ClutchPad`. The pictures of your matches are also in `Pictures\Clutch Pad`.
+- Settings, matches and pictures are in the data folder: `%APPDATA%\ClutchPad` on Windows, `~/.config/ClutchPad` on Linux. The pictures of your matches are also in `Pictures\Clutch Pad`.
 - The map pictures are copied from your own installed game. They belong to Valve and are not part of this project.
 
 ## Remove it
+
+**Linux:** run `bash install.sh --uninstall` in the unpacked folder, then delete `~/.config/ClutchPad` and the file in step 3 below.
+
+**Windows:**
 
 1. Untick **Start with Windows**, then right-click the icon beside the clock and choose **Quit**.
 2. Delete `ClutchPad.exe` and the folder `%APPDATA%\ClutchPad`.
@@ -212,15 +231,16 @@ You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
 .\build.ps1
 ```
 
-This runs the tests and writes `dist\ClutchPad.exe`.
+This runs the tests and writes `dist\ClutchPad.exe` and `dist\ClutchPad-linux-x64.tar.gz`. On Linux, `dotnet run --project src/ClutchPad.Linux` starts the Linux version from the source.
 
 | Folder | What is in it |
 | --- | --- |
-| `src/ClutchPad/Game` | Match tracking, statistics, pictures from the game files |
-| `src/ClutchPad/Discord` | The connection to the Discord program |
-| `src/ClutchPad/Audio` | Volume and microphone |
-| `src/ClutchPad/Server` | Pairing, network rules and the web server for the tablet |
-| `src/ClutchPad/web` | The page on the tablet, in plain HTML, CSS and JavaScript |
+| `src/ClutchPad.Core/Game` | Match tracking, statistics, pictures from the game files |
+| `src/ClutchPad.Core/Discord` | The connection to the Discord program |
+| `src/ClutchPad.Core/Server` | Pairing, network rules and the web server for the tablet |
+| `src/ClutchPad.Core/web` | The pages on the tablet and the Linux setup page, in plain HTML, CSS and JavaScript |
+| `src/ClutchPad` | The Windows app: window, tray and the Windows volume mixer |
+| `src/ClutchPad.Linux` | The Linux app: setup in the browser and volume through `pactl` |
 
 Set `CLUTCHPAD_DATA` and `CLUTCHPAD_PORT` to run a second copy with its own settings. Ideas, bug reports and pull requests are welcome.
 
@@ -236,6 +256,6 @@ Clutch Pad is one of the free, open-source projects of [aftermath studio](https:
 
 ## License
 
-[MIT](LICENSE). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The map areas are read with code ported from [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT) and [ZstdSharp](https://github.com/oleg-st/ZstdSharp) (MIT). The letters are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) and Sofia Sans Extra Condensed by Lettersoup, under the [SIL Open Font License](src/ClutchPad/Assets/Fonts/OFL.txt).
+[MIT](LICENSE). Pictures are made with [SkiaSharp](https://github.com/mono/SkiaSharp) (MIT). The QR code is made with [QRCoder](https://github.com/codebude/QRCoder) (MIT). The map areas are read with code ported from [ValveResourceFormat](https://github.com/ValveResourceFormat/ValveResourceFormat) (MIT) and [ZstdSharp](https://github.com/oleg-st/ZstdSharp) (MIT). The letters are [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) and Sofia Sans Extra Condensed by Lettersoup, under the [SIL Open Font License](src/ClutchPad/Assets/Fonts/OFL.txt).
 
 Clutch Pad is a fan project. It is not made, supported or approved by Valve or Discord. Counter-Strike and its artwork belong to Valve Corporation, Discord belongs to Discord Inc.

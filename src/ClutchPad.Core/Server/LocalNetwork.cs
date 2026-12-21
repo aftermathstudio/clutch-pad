@@ -12,7 +12,8 @@ public static class LocalNetwork
 {
     private const string RuleName = "Clutch Pad";
     private static readonly string[] VirtualAdapters =
-        ["virtual", "hyper-v", "vpn", "tap-", "wireguard", "wintun", "tailscale", "zerotier", "vmware", "docker"];
+        ["virtual", "hyper-v", "vpn", "tap-", "wireguard", "wintun", "tailscale", "zerotier", "vmware", "docker",
+            "virbr", "veth", "br-", "wg", "tun", "lxc", "lxd", "podman", "vboxnet", "zt"];
 
     /// <summary>The address to type on the tablet.</summary>
     public static IPAddress Address()
@@ -48,6 +49,11 @@ public static class LocalNetwork
     /// <summary>Asks Windows for permission once. Returns false when the player says no.</summary>
     public static async Task<bool> OpenFirewall(int port)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return true; // Linux desktops usually have no firewall on; the README says what to do with ufw
+        }
+
         try
         {
             // One port, and only for devices in the same network.
@@ -70,6 +76,11 @@ public static class LocalNetwork
 
     public static bool FirewallIsOpen(int port)
     {
+        if (!OperatingSystem.IsWindows())
+        {
+            return true;
+        }
+
         try
         {
             dynamic policy = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2")!)!;

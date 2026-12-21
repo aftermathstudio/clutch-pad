@@ -1,0 +1,6 @@
+<Project>
+  <!-- One version for the Windows app, the Linux app and the parts they share. -->
+  <PropertyGroup>
+    <Version>1.5.0</Version>
+  </PropertyGroup>
+</Project>

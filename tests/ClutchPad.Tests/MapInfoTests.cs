@@ -65,4 +65,33 @@ public class MapInfoTests
         Assert.True(info.Places["de_inferno"].Count > 10);
         Assert.Equal("Asiimov", info.Skin("cu_ak47_asiimov"));
     }
+
+    /// <summary>Only runs on a PC with CS2: one map photo and one map from above, made with the picture code of both systems.</summary>
+    [Fact]
+    public void Converts_the_pictures_of_the_installed_game()
+    {
+        string? game = GameFiles.Find();
+        if (game == null)
+        {
+            return;
+        }
+
+        var pak = new VpkReader(Path.Combine(game, "pak01_dir.vpk"));
+        var crops = new Dictionary<string, Crop>();
+        var photo = pak.Files.Select(f => GameArt.Plan(f, crops)).First(j => j is { Kind: "map", Name: "de_mirage" })!;
+        using (var jpeg = SkiaSharp.SKBitmap.Decode(photo.Convert(pak.Read(photo.Source))))
+        {
+            Assert.Equal(1600, jpeg.Width);
+        }
+
+        var above = pak.Files.Select(f => GameArt.Plan(f, crops)).First(j => j is { Kind: "overview", Name: "de_mirage" })!;
+        using (var png = SkiaSharp.SKBitmap.Decode(above.Convert(pak.Read(above.Source))))
+        {
+            var crop = crops["de_mirage"];
+            Assert.Equal(crop.Width, png.Width);
+            Assert.Equal(crop.Height, png.Height);
+            Assert.True(crop.Width < crop.FullWidth, "the empty edges were not cut");
+            Assert.Contains(Enumerable.Range(0, png.Width), x => png.GetPixel(x, png.Height / 2).Alpha > 40);
+        }
+    }
 }

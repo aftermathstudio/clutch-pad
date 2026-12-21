@@ -489,10 +489,7 @@ public sealed class DiscordVoice : IVoice
     {
         try
         {
-            return File.Exists(KeyFile)
-                ? JsonSerializer.Deserialize<Keys>(
-                    ProtectedData.Unprotect(File.ReadAllBytes(KeyFile), null, DataProtectionScope.CurrentUser))
-                : null;
+            return File.Exists(KeyFile) ? JsonSerializer.Deserialize<Keys>(Unlock(File.ReadAllBytes(KeyFile))) : null;
         }
         catch (Exception e) when (e is IOException or CryptographicException or JsonException)
         {
@@ -501,9 +498,33 @@ public sealed class DiscordVoice : IVoice
         }
     }
 
-    private static void SaveKeys(Keys keys) => File.WriteAllBytes(
-        KeyFile,
-        ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(keys), null, DataProtectionScope.CurrentUser));
+    private static void SaveKeys(Keys keys)
+    {
+        byte[] plain = JsonSerializer.SerializeToUtf8Bytes(keys);
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllBytes(KeyFile, ProtectedData.Protect(plain, null, DataProtectionScope.CurrentUser));
+            return;
+        }
+
+        // Linux has no store that every desktop shares, so the file is readable by this user only.
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Create,
+            Access = FileAccess.Write,
+            UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
+        };
+        using (var file = new FileStream(KeyFile, options))
+        {
+            file.Write(plain);
+        }
+
+        File.SetUnixFileMode(KeyFile, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+    }
+
+    private static byte[] Unlock(byte[] stored) => OperatingSystem.IsWindows()
+        ? ProtectedData.Unprotect(stored, null, DataProtectionScope.CurrentUser)
+        : stored;
 
     private sealed class Keys
     {

@@ -278,12 +278,7 @@ public partial class SetupWindow : Window
 
     private void OnAutostart(object sender, RoutedEventArgs e) => Autostart.Enabled = AutostartBox.IsChecked == true;
 
-    private void OnProTheme(object sender, RoutedEventArgs e)
-    {
-        AppData.Settings.ProTheme = ProBox.IsChecked == true;
-        AppData.Save();
-        _app.Server.ProTheme = AppData.Settings.ProTheme;
-    }
+    private void OnProTheme(object sender, RoutedEventArgs e) => _app.Host.SetProTheme(ProBox.IsChecked == true);
 
     private void OnDemo(object sender, RoutedEventArgs e) => _app.DemoRunning = DemoBox.IsChecked == true;
 

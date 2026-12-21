@@ -1,7 +1,5 @@
 using System.Text.RegularExpressions;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using SkiaSharp;
 using ClutchPad.Core;
 
 namespace ClutchPad.Game;
@@ -106,7 +104,7 @@ public sealed partial class GameArt(string folder) : IGameArt
         AppData.Log($"Pictures copied from the game: {done - skipped}, skipped: {skipped}");
     }
 
-    private static Job? Plan(string file, Dictionary<string, Crop> crops)
+    internal static Job? Plan(string file, Dictionary<string, Crop> crops)
     {
         if (!file.StartsWith(Images, StringComparison.Ordinal))
         {
@@ -124,8 +122,8 @@ public sealed partial class GameArt(string folder) : IGameArt
             string id = overview.Groups[1].Value;
             return new Job(file, "overview", id, data =>
             {
-                var picture = Texture.Decode(data);
-                var cut = CutMargins(picture, out var crop);
+                using var picture = Texture.Decode(data);
+                using var cut = CutMargins(picture, out var crop);
                 lock (crops)
                 {
                     crops[id] = crop;
@@ -153,20 +151,20 @@ public sealed partial class GameArt(string folder) : IGameArt
             return null;
         }
 
-        var photo = BitmapFrame.Create(new MemoryStream(png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        double scale = Math.Min(1, 1600.0 / photo.PixelWidth);
-        var encoder = new JpegBitmapEncoder { QualityLevel = 82 };
-        encoder.Frames.Add(BitmapFrame.Create(new TransformedBitmap(photo, new ScaleTransform(scale, scale))));
-        return Encode(encoder);
+        using var photo = SKBitmap.Decode(png) ?? throw new InvalidDataException("not a picture");
+        double scale = Math.Min(1, 1600.0 / photo.Width);
+        var size = new SKImageInfo((int)Math.Round(photo.Width * scale), (int)Math.Round(photo.Height * scale));
+        using var smaller = scale < 1 ? photo.Resize(size, new SKSamplingOptions(SKCubicResampler.Mitchell)) : photo.Copy();
+        using var image = SKImage.FromBitmap(smaller);
+        return image.Encode(SKEncodedImageFormat.Jpeg, 82).ToArray();
     }
 
     /// <summary>The maps have wide empty edges. Without them the map is drawn larger on the tablet.</summary>
-    private static BitmapSource CutMargins(BitmapSource picture, out Crop crop)
+    private static SKBitmap CutMargins(SKBitmap picture, out Crop crop)
     {
         const int VisibleAlpha = 40;
-        int width = picture.PixelWidth, height = picture.PixelHeight;
-        var pixels = new byte[width * height * 4];
-        picture.CopyPixels(pixels, width * 4, 0);
+        int width = picture.Width, height = picture.Height;
+        byte[] pixels = picture.Bytes; // 4 bytes a pixel, alpha last
         int left = width, top = height, right = -1, bottom = -1;
         for (int i = 3; i < pixels.Length; i += 4)
         {
@@ -181,25 +179,23 @@ public sealed partial class GameArt(string folder) : IGameArt
         if (right < 0)
         {
             crop = new Crop(0, 0, width, height, width);
-            return picture;
+            return picture.Copy();
         }
 
         crop = new Crop(left, top, right - left + 1, bottom - top + 1, width);
-        return new CroppedBitmap(picture, new Int32Rect(left, top, right - left + 1, bottom - top + 1));
+        var cut = new SKBitmap(); // shares the pixels of the picture, so it is encoded before the picture goes
+        if (!picture.ExtractSubset(cut, new SKRectI(left, top, right + 1, bottom + 1)))
+        {
+            throw new InvalidDataException("the picture could not be cut");
+        }
+
+        return cut;
     }
 
-    private static byte[] Png(BitmapSource picture)
+    private static byte[] Png(SKBitmap picture)
     {
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(picture));
-        return Encode(encoder);
-    }
-
-    private static byte[] Encode(BitmapEncoder encoder)
-    {
-        using var stream = new MemoryStream();
-        encoder.Save(stream);
-        return stream.ToArray();
+        using var image = SKImage.FromBitmap(picture);
+        return image.Encode(SKEncodedImageFormat.Png, 100).ToArray();
     }
 
     private static byte[] Svg(byte[] data)
@@ -209,7 +205,7 @@ public sealed partial class GameArt(string folder) : IGameArt
         return start >= 0 && end > start ? data[start..(end + 6)] : throw new InvalidDataException("no picture inside");
     }
 
-    private sealed record Job(string Source, string Kind, string Name, Func<byte[], byte[]?> Convert);
+    internal sealed record Job(string Source, string Kind, string Name, Func<byte[], byte[]?> Convert);
 
     [GeneratedRegex(@"^map_icons/screenshots/1080p/((?:de|cs|ar|rush)_\w+?)_png\.vtex_c$")]
     private static partial Regex MapPicture();

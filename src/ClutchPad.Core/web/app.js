@@ -325,7 +325,7 @@ function drawSound() {
   }
   const { channels, microphoneMuted: off } = state.sound;
   const microphone = `<button class="wide ${off ? "off" : ""}" data-do="microphone">
-    ${icon(off ? "mic-off" : "mic-on")}${off ? "Windows mic is off" : "Windows mic is on"}</button>`;
+    ${icon(off ? "mic-off" : "mic-on")}${off ? "PC mic is off" : "PC mic is on"}</button>`;
   show($("#sound"), channels.map(drawChannel).join("") + (off == null ? "" : microphone));
 }
 

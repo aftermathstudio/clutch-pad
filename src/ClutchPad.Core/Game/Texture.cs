@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using System.Runtime.InteropServices;
+using SkiaSharp;
 
 namespace ClutchPad.Game;
 
@@ -19,7 +19,7 @@ internal static class Texture
         return start < 0 ? null : data[start..];
     }
 
-    public static BitmapSource Decode(byte[] data)
+    public static SKBitmap Decode(byte[] data)
     {
         int block = DataBlock(data);
         int width = UInt16(data, block + 20);
@@ -44,7 +44,9 @@ internal static class Texture
             pixels = DecodeDxt5(pixels, width, height);
         }
 
-        return BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, null, pixels, width * 4);
+        var picture = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+        Marshal.Copy(pixels, 0, picture.GetPixels(), pixels.Length);
+        return picture;
     }
 
     private static int DataBlock(byte[] data)

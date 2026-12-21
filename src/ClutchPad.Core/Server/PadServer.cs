@@ -124,6 +124,9 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         }
     }
 
+    /// <summary>Pages that only the host program adds, such as the setup page of the Linux version.</summary>
+    public Action<WebApplication>? MoreRoutes { get; set; }
+
     /// <summary>The look of the tablet page. Tablets that are open load the other page by themselves.</summary>
     public bool ProTheme
     {
@@ -141,7 +144,7 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
     // A tablet reloads when this changes: after an update of the app, or for the other theme.
     private string PageVersion => _pageVersion + (ProTheme ? "-pro" : "");
 
-    private static byte[] Resource(string file)
+    internal static byte[] Resource(string file)
     {
         using var stream = typeof(PadServer).Assembly.GetManifestResourceStream("web/" + file)!;
         using var copy = new MemoryStream();
@@ -175,6 +178,7 @@ public sealed class PadServer(IGameArt art, Pairing pairing, MatchTracker realMa
         app.MapGet("/card/{name}", SendCard);
         app.MapGet("/places/{map}", SendPlaces);
         app.MapGet("/live", AcceptTablet);
+        MoreRoutes?.Invoke(app);
         return app;
     }
 

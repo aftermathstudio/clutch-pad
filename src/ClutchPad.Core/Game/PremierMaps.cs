@@ -16,7 +16,9 @@ public static partial class PremierMaps
 
     public static IReadOnlyList<string> Read(string gameFolder)
     {
-        string program = Path.Combine(gameFolder, "bin", "win64", "client.dll");
+        string program = OperatingSystem.IsWindows()
+            ? Path.Combine(gameFolder, "bin", "win64", "client.dll")
+            : Path.Combine(gameFolder, "bin", "linuxsteamrt64", "libclient.so");
         try
         {
             if (!File.Exists(program))

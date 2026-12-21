@@ -4,27 +4,10 @@ using ClutchPad.Core;
 
 namespace ClutchPad.Audio;
 
-/// <summary>One row of sound on the tablet.</summary>
-public sealed record Channel(string Id, string Name, int Volume, bool Muted);
-
-public interface IMixer
-{
-    IReadOnlyList<Channel> Channels();
-
-    /// <summary>Null when there is no microphone.</summary>
-    bool? MicrophoneMuted();
-
-    void SetVolume(string id, double percent);
-
-    void ToggleMute(string id);
-
-    bool ToggleMicrophone();
-}
-
 /// <summary>The volume of CS2, Discord and the whole PC, like the Windows volume mixer, and the microphone.</summary>
-public sealed class Mixer : IMixer
+public sealed class WindowsMixer : IMixer
 {
-    public const string Master = "master";
+    private const string Master = Mixer.Master;
 
     private static readonly (string Process, string Name)[] Programs = [("cs2", "CS2"), ("Discord", "Discord")];
 

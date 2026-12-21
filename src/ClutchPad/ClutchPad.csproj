@@ -6,7 +6,6 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>1.4.0</Version>
     <Product>Clutch Pad</Product>
     <AssemblyTitle>Clutch Pad</AssemblyTitle>
     <Description>A live CS2 and Discord panel for your spare tablet</Description>
@@ -31,8 +30,7 @@
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="QRCoder" Version="1.6.0" />
-    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
+    <ProjectReference Include="..\ClutchPad.Core\ClutchPad.Core.csproj" />
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
     <Using Remove="System.Drawing" />
@@ -40,7 +38,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="web\**" LogicalName="web/%(Filename)%(Extension)" />
     <Resource Include="Assets\ClutchPad.ico" />
     <Resource Include="Assets\Fonts\*.ttf" />
     <InternalsVisibleTo Include="ClutchPad.Tests" />

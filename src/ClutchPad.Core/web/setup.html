@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clutch Pad</title>
+    <link rel="icon" href="/icon.png" />
+    <link rel="stylesheet" href="/setup.css" />
+    <script src="/setup.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <aside id="side">
+        <h1>
+          <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>Clutch Pad
+        </h1>
+
+        <div id="pair" hidden>
+          <img id="qr" alt="QR code to open Clutch Pad on your tablet" />
+          <p class="lead">
+            Scan this with the camera of your tablet. It has to be on the same network as this computer.
+          </p>
+          <p class="small">Or type <b id="address"></b> and the code <b id="code"></b></p>
+          <button class="dark" data-act="code">New code</button>
+        </div>
+
+        <div id="paired" hidden>
+          <p id="count"></p>
+          <p class="lead" id="count-text"></p>
+          <div class="row">
+            <button class="dark" data-act="code">Connect another tablet</button>
+            <button class="dark quiet" data-act="forget-tablets">Forget all tablets</button>
+          </div>
+        </div>
+
+        <p id="problem" class="lead" hidden></p>
+
+        <div id="steps">
+          <div class="switch" role="tablist">
+            <button data-kind="ipad" class="on">iPad</button><button data-kind="android">Android</button>
+          </div>
+          <ol data-steps="ipad">
+            <li>Scan the code with the Camera app and open the link in Safari.</li>
+            <li>Tap Share, then <b>Add to Home Screen</b>. Open Clutch Pad from there, full screen.</li>
+            <li>So that the screen stays on: Settings, Display &amp; Brightness, Auto-Lock, Never.</li>
+          </ol>
+          <ol data-steps="android" hidden>
+            <li>Scan the code with the camera and open the link in Chrome.</li>
+            <li>Tap the menu, then <b>Add to Home screen</b>. Open Clutch Pad from there, full screen.</li>
+            <li>So that the screen stays on: Settings, Display, Screen timeout, the longest time.</li>
+          </ol>
+        </div>
+      </aside>
+
+      <section id="main">
+        <header>
+          <span id="version"></span>
+          <button class="coffee" data-open="coffee">Buy me a coffee</button>
+        </header>
+
+        <article>
+          <h2>Counter-Strike 2 <em id="game-state"></em></h2>
+          <p id="game-text"></p>
+          <p id="season" class="soft" hidden></p>
+          <p id="extras" class="soft"></p>
+          <div class="row">
+            <button id="copy-option">Copy -condebug</button>
+            <button data-open="cards">Match cards</button>
+          </div>
+        </article>
+
+        <article>
+          <h2>Discord <em id="discord-state"></em></h2>
+          <p id="discord-text"></p>
+          <div class="row" id="discord-buttons">
+            <button id="discord-start">Set up Discord</button>
+            <button id="discord-forget" data-act="discord-forget" hidden>Disconnect Discord</button>
+          </div>
+          <form id="discord-steps" hidden>
+            <ol>
+              <li>
+                Open the <a href="#" data-open="discord">Discord developer page</a>, sign in, choose
+                <b>New Application</b>, type any name and choose <b>Create</b>.
+              </li>
+              <li>
+                Choose <b>OAuth2</b>. Under <b>Redirects</b> add <code id="redirect"></code>
+                <button type="button" id="copy-redirect" class="mini">Copy</button> and choose <b>Save Changes</b>.
+              </li>
+              <li>
+                Copy the <b>Client ID</b> here. Beside <b>Client Secret</b> choose <b>Reset Secret</b> and copy it here.
+              </li>
+            </ol>
+            <label>Client ID <input id="client-id" autocomplete="off" spellcheck="false" /></label>
+            <label>Client Secret <input id="client-secret" type="password" autocomplete="off" /></label>
+            <p id="discord-problem" class="bad" hidden></p>
+            <div class="row">
+              <button id="discord-connect" type="submit" class="strong" disabled>Connect</button>
+              <span class="soft">Keep the Discord program open, then choose Authorize in its window.</span>
+            </div>
+          </form>
+        </article>
+
+        <article class="options">
+          <label><input type="checkbox" data-option="autostart" /> Start when I log in</label>
+          <label><input type="checkbox" data-option="pro" /> PRO THEME on the tablet: the scoreboard look</label>
+          <label
+            ><input type="checkbox" data-option="demo" /> Show a demo match on the tablet (invented, nothing is
+            saved)</label
+          >
+        </article>
+
+        <footer>
+          <span class="soft"
+            >Clutch Pad keeps running when you close this page. Open it again from your apps menu.</span
+          >
+          <span class="row">
+            <button data-open="data">Log folder</button>
+            <button data-act="quit" class="quiet">Quit Clutch Pad</button>
+          </span>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>

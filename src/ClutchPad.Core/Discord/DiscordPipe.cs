@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.IO.Pipes;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -40,16 +41,11 @@ internal sealed class DiscordPipe : IDisposable
     /// <summary>Connects and introduces the application. Throws a TimeoutException when Discord is not open.</summary>
     public static async Task<DiscordPipe> Open(string clientId)
     {
-        for (int i = 0; i < 4; i++)
+        foreach (string name in Candidates())
         {
-            var stream = new NamedPipeClientStream(".", PipeName + i, PipeDirection.InOut, PipeOptions.Asynchronous);
-            try
+            var stream = await Connect(name);
+            if (stream == null)
             {
-                await stream.ConnectAsync(300);
-            }
-            catch (Exception e) when (e is TimeoutException or IOException)
-            {
-                await stream.DisposeAsync();
                 continue;
             }
 
@@ -66,6 +62,58 @@ internal sealed class DiscordPipe : IDisposable
         }
 
         throw new TimeoutException("Discord is not open.");
+    }
+
+    /// <summary>On Windows a named pipe; on Linux a socket in the runtime folder, also for the Flatpak and Snap Discord.</summary>
+    private static IEnumerable<string> Candidates()
+    {
+        if (OperatingSystem.IsWindows() || PipeName != "discord-ipc-")
+        {
+            return Enumerable.Range(0, 4).Select(i => PipeName + i);
+        }
+
+        string[] roots =
+        [
+            Environment.GetEnvironmentVariable("XDG_RUNTIME_DIR") ?? $"/run/user/{Environment.GetEnvironmentVariable("UID")}",
+            Environment.GetEnvironmentVariable("TMPDIR") ?? "/tmp",
+            "/tmp",
+        ];
+        string[] apps = ["", "app/com.discordapp.Discord", "app/com.discordapp.DiscordCanary", "snap.discord", "snap.discord-canary"];
+        return roots.Where(r => r.Length > 0).Distinct()
+            .SelectMany(root => apps.Select(app => Path.Combine(root, app)))
+            .SelectMany(folder => Enumerable.Range(0, 10).Select(i => Path.Combine(folder, PipeName + i)))
+            .Where(File.Exists);
+    }
+
+    private static async Task<Stream?> Connect(string name)
+    {
+        if (OperatingSystem.IsWindows() || !name.StartsWith('/'))
+        {
+            var pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
+            try
+            {
+                await pipe.ConnectAsync(300);
+                return pipe;
+            }
+            catch (Exception e) when (e is TimeoutException or IOException)
+            {
+                await pipe.DisposeAsync();
+                return null;
+            }
+        }
+
+        var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        try
+        {
+            using var wait = new CancellationTokenSource(300);
+            await socket.ConnectAsync(new UnixDomainSocketEndPoint(name), wait.Token);
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch (Exception e) when (e is SocketException or OperationCanceledException)
+        {
+            socket.Dispose();
+            return null;
+        }
     }
 
     /// <summary>Reads until Discord closes the pipe.</summary>

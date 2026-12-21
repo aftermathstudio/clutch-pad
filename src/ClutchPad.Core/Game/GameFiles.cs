@@ -8,34 +8,85 @@ namespace ClutchPad.Game;
 /// <summary>Finds the installed game and puts the Game State Integration file in its cfg folder.</summary>
 public static partial class GameFiles
 {
-    private const string ConfigName = "gamestate_integration_clutchpad.cfg";
-    private const string GameFolder = @"steamapps\common\Counter-Strike Global Offensive\game\csgo";
+    // A copy with its own data folder (for development) gets its own file, so it never changes the installed one's.
+    private static readonly string ConfigName = Environment.GetEnvironmentVariable("CLUTCHPAD_DATA") is { Length: > 0 }
+        ? "gamestate_integration_clutchpad_dev.cfg"
+        : "gamestate_integration_clutchpad.cfg";
+    private static readonly string GameFolder = Path.Combine("steamapps", "common", "Counter-Strike Global Offensive", "game", "csgo");
 
     /// <summary>The folder ...\game\csgo, or null when CS2 is not installed.</summary>
     public static string? Find()
     {
         try
         {
-            if (Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")?.GetValue("SteamPath") is not string steam)
+            foreach (string steam in SteamFolders())
             {
-                return null;
+                // Steam can keep games on several drives. This file lists them all.
+                string libraries = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+                if (!File.Exists(libraries))
+                {
+                    continue;
+                }
+
+                string? found = LibraryPath().Matches(File.ReadAllText(libraries))
+                    .Select(m => Path.Combine(m.Groups[1].Value.Replace(@"\\", @"\"), GameFolder))
+                    .Append(Path.Combine(steam, GameFolder))
+                    .FirstOrDefault(Directory.Exists);
+                if (found != null)
+                {
+                    return found;
+                }
             }
 
-            // Steam can keep games on several drives. This file lists them all.
-            string libraries = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
-            if (!File.Exists(libraries))
-            {
-                return null;
-            }
-
-            return LibraryPath().Matches(File.ReadAllText(libraries))
-                .Select(m => Path.Combine(m.Groups[1].Value.Replace(@"\\", @"\"), GameFolder))
-                .FirstOrDefault(Directory.Exists);
+            return null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             AppData.Log("Looking for CS2: " + e.Message);
             return null;
+        }
+    }
+
+    /// <summary>Where Steam may be: the registry on Windows; on Linux the usual, Flatpak and Snap homes.</summary>
+    private static IEnumerable<string> SteamFolders()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            if (Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")?.GetValue("SteamPath") is string steam)
+            {
+                yield return steam;
+            }
+
+            yield break;
+        }
+
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string data = Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } xdg
+            ? xdg
+            : Path.Combine(home, ".local", "share");
+        string[] places =
+        [
+            Path.Combine(home, ".steam", "steam"),
+            Path.Combine(home, ".steam", "root"),
+            Path.Combine(data, "Steam"),
+            Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+            Path.Combine(home, "snap", "steam", "common", ".local", "share", "Steam"),
+        ];
+        foreach (string place in places.Where(Directory.Exists).DistinctBy(Real))
+        {
+            yield return place;
+        }
+    }
+
+    private static string Real(string folder)
+    {
+        try
+        {
+            return new DirectoryInfo(folder).ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? folder;
+        }
+        catch (IOException)
+        {
+            return folder;
         }
     }
 
